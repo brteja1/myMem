@@ -23,6 +23,12 @@ def handler_for(path):
                     self.respond(json.dumps(data, ensure_ascii=False).encode(), 'application/json; charset=utf-8')
                 except (ValueError, OSError):
                     self.send_error(500, 'Unable to read KB')
+            elif parsed.path == '/api/content':
+                try:
+                    node = Store(path).get(parse_qs(parsed.query).get('id', [''])[0])
+                    self.respond(node['content'].encode('utf-8'), 'text/plain; charset=utf-8')
+                except (ValueError, OSError):
+                    self.send_error(404, 'Capture Markdown unavailable')
             elif parsed.path in ('/', '/app.js', '/style.css'):
                 name = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css'}[parsed.path]
                 mime = {'/': 'text/html', '/app.js': 'text/javascript', '/style.css': 'text/css'}[parsed.path]

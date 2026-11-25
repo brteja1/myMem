@@ -14,6 +14,7 @@ import sys
 import tempfile
 import threading
 import unittest
+from unittest.mock import patch
 from urllib.error import HTTPError
 from urllib.request import Request, urlopen
 
@@ -69,6 +70,68 @@ class KBTests(unittest.TestCase):
         unmatched = self.capture('Zebra', 'Savannah wildlife')
         self.assertEqual(unmatched['candidates'], [])
         self.assertIn('No lexical overlap', unmatched['message'])
+
+    def test_markdown_is_authoritative_for_recall_and_export(self):
+        """R2/R3/R6/R7: exact body lives only in Markdown; readers use that file."""
+        text = '# Evidence α\r\n\r\n<script>inert</script>\n'
+        node = self.capture(body=text)['node']
+        file = self.path / node['content_file']
+        self.assertEqual(file.read_bytes(), text.encode('utf-8'))
+        self.assertEqual(list(self.s.g.triples((None, KB.content, None))), [])
+        self.assertNotIn('inert', (self.path / '.ontfs.ttl').read_text())
+        file.write_text('# Revised\nUniqueMarkdownTerm', encoding='utf-8')
+        reopened = Store(self.path)
+        self.assertEqual(reopened.search('UniqueMarkdownTerm')[0]['id'], node['id'])
+        self.assertIn('UniqueMarkdownTerm', reopened.export()['nodes'][0]['content'])
+        file.unlink()
+        with self.assertRaises(FileNotFoundError): reopened.get(node['id'])
+
+    def test_legacy_migration_preserves_identity_links_and_history(self):
+        """R2/R5/R6: migration preserves metadata/edges/review, removes RDF bodies."""
+        a = self.capture()['node']
+        b = self.capture('Other graph')['node']
+        proposal = self.s.propose_link(a['id'], 'supports', b['id'], 'Evidence')
+        self.s.decide(proposal, True, 'test user')
+        with self.s.db.transaction():
+            for node in (a, b):
+                uri = URIRef(node['id'])
+                self.s.g.remove((uri, KB.contentFile, None))
+                self.s.g.add((uri, KB.content, Literal(node['content'])))
+                (self.path / node['content_file']).unlink()
+            self.s.g.set((KB.schema, KB.version, Literal('1')))
+            self.s.db.is_dirty = True
+        before_edges, before_history = self.s.edges(), self.s.proposals('')
+        with self.assertRaisesRegex(ValueError, 'migrate'): self.capture()
+        legacy = Store(self.path)
+        conflicting = self.path / a['content_file']
+        conflicting.write_text('User file must survive', encoding='utf-8')
+        with self.assertRaisesRegex(ValueError, 'overwrite'): legacy.migrate()
+        self.assertEqual(conflicting.read_text(), 'User file must survive')
+        self.assertEqual(Store(self.path).get(a['id'])['content'], a['content'])
+        conflicting.unlink()
+        with patch('mykb.store.atomic_write', side_effect=OSError('write failed')):
+            with self.assertRaises(OSError): legacy.migrate()
+        self.assertEqual(Store(self.path).get(a['id'])['content'], a['content'])
+        legacy = Store(self.path)
+        self.assertEqual(legacy.migrate()['migrated'], 2)
+        reopened = Store(self.path)
+        self.assertEqual(reopened.get(a['id']), a)
+        self.assertEqual(reopened.edges(), before_edges)
+        self.assertEqual(reopened.proposals(''), before_history)
+        self.assertEqual(list(reopened.g.triples((None, KB.content, None))), [])
+        self.assertEqual(reopened.migrate()['migrated'], 0)
+
+    def test_markdown_paths_reject_traversal_and_symlinks(self):
+        """R2/R7: graph references cannot read files outside the capture directory."""
+        node = self.capture()['node']
+        uri = URIRef(node['id'])
+        self.s.g.set((uri, KB.contentFile, Literal('../outside.md')))
+        with self.assertRaises(ValueError): self.s.get(node['id'])
+        self.s.g.set((uri, KB.contentFile, Literal(node['content_file'])))
+        file = self.path / node['content_file']
+        file.unlink()
+        file.symlink_to(Path(self.tmp.name) / 'outside.md')
+        with self.assertRaises(ValueError): self.s.get(node['id'])
 
     def test_unknown_type_and_additive_vocabulary(self):
         """R4/R6; proposed type adoption reclassifies only its intended node."""
@@ -186,7 +249,7 @@ class KBTests(unittest.TestCase):
     def test_http_handler_in_memory(self):
         """R7: exercise actual HTTP parser/handler without a network socket."""
         from types import SimpleNamespace
-        self.capture(body='<script>inert content</script>')
+        node = self.capture(body='<script>inert content</script>')['node']
         class Connection:
             def __init__(self, request):
                 self.input = io.BytesIO(request)
@@ -201,6 +264,12 @@ class KBTests(unittest.TestCase):
         self.assertIn(b'200 OK', head)
         self.assertEqual(len(json.loads(body)['nodes']), 1)
         self.assertIn('<script>', json.loads(body)['nodes'][0]['content'])
+        self.assertEqual(json.loads(body)['nodes'][0]['content_file'], node['content_file'])
+        (self.path / node['content_file']).write_text('# Current Markdown\nUpdated body')
+        head, body = request('/api/content?id=' + node['id'])
+        self.assertIn(b'text/plain; charset=utf-8', head)
+        self.assertEqual(body, b'# Current Markdown\nUpdated body')
+        self.assertIn(b'404', request('/api/content?id=../../outside.md')[0])
         self.assertEqual(json.loads(request('/api/graph?q=zzzz')[1])['nodes'], [])
         self.assertIn(b"script-src 'self'", request()[0])
         for path, method, headers, status in [('/', 'GET', 'Origin: https://evil.example\r\n', b'403'),
@@ -231,6 +300,10 @@ class KBTests(unittest.TestCase):
         self.assertEqual(json.loads(p.stdout), [])
         p = subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), '--destination', str(destination)], capture_output=True)
         self.assertEqual(p.returncode, 2)
+        subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), '--destination', str(destination), '--update'], check=True, capture_output=True)
+        node = self.capture(body='Installed runtime Markdown evidence')['node']
+        p = subprocess.run([sys.executable, str(launcher), '--kb', str(self.path), 'show', node['id']], cwd=self.tmp.name, check=True, capture_output=True, text=True)
+        self.assertEqual(json.loads(p.stdout)['content_file'], node['content_file'])
 
 
 # contextlib has no redirect_stdin in supported Python versions.

@@ -28,5 +28,22 @@
   "resolvedEnvironmentGates": [
     "Parent Git initialized; real ONTFS submodule registered and pinned, original snapshot preserved at /tmp/mykb-ontfs-backup-xx_n1kd4/ONTFS.",
     "Elevated live HTTP and Chrome checks now pass, including combined filters and mobile width. Desktop/mobile screenshots inspected."
-  ]
+  ],
+  "maintenanceReview": {
+    "reviewer": "implementing agent; same-agent review",
+    "date": "2026-11-25",
+    "scope": "Markdown storage and AGENTS.md lifecycle maintenance instructions",
+    "findings": [
+      "R2/R3/R6: bodies are stored in separate Markdown files; capture metadata and directed relationships remain RDF. Recall/export read current files.",
+      "R2/R5: migration preserves IDs, metadata, edges and proposal history, preflights conflicts and publishes files before graph references. Interrupted publication can leave orphan files; retry is supported.",
+      "R7: browser details use Markdown-backed API content and an inert text source endpoint; file references reject traversal and symbolic links.",
+      "R8: standalone update preserves ONTFS source and retains shared location configuration.",
+      "AGENTS.md now requires the named spec-driven-development skill, existing ledger, impact analysis, affected-check reruns and explicit reporting of blockers."
+    ],
+    "limitations": [
+      "Finite tests and same-agent inspection, no independent review or formal proof.",
+      "Manual content edits do not update original capture checksums; backups require RDF and Markdown together.",
+      "External skill and assurance runner paths are machine-specific dependencies; unavailable tools must be reported."
+    ]
+  }
 }

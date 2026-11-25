@@ -195,7 +195,7 @@
     },
     {
       "id": "R2",
-      "statement": "R2: Capture UTF-8 text from stdin or a file, title, source locator and optional",
+      "statement": "Capture exact UTF-8 bodies in separate Markdown files; preserve file references, provenance and original checksums in RDF, with identity-preserving legacy migration.",
       "origin": "human",
       "source": "A15",
       "locator": "R2",
@@ -243,7 +243,7 @@
     },
     {
       "id": "R6",
-      "statement": "R6: ONTFS RDF is authoritative; pending proposals are separate from asserted",
+      "statement": "ONTFS RDF is authoritative for metadata, vocabulary, relations and review history; Markdown is authoritative for capture bodies.",
       "origin": "human",
       "source": "A15",
       "locator": "R6",
@@ -255,7 +255,7 @@
     },
     {
       "id": "R7",
-      "statement": "R7: A loopback-only read-only viewer displays nodes/edges, text/type/relation",
+      "statement": "Loopback-only read-only viewer displays filtered graph, Markdown-backed details and source links, provenance and proposals.",
       "origin": "human",
       "source": "A15",
       "locator": "R7",
@@ -397,7 +397,7 @@
             "tests",
             "-v"
           ],
-          "scope": "Eleven scenarios including actual loopback HTTP, concurrent captures and standalone installation."
+          "scope": "Fourteen scenarios including Markdown authority, migration failure/conflicts, HTTP, concurrent captures and standalone installation/update."
         },
         {
           "id": "review",
@@ -515,7 +515,7 @@
             "python3",
             "tests/browser_check.py"
           ],
-          "scope": "Actual Chrome desktop/mobile rendering, graph and arrow counts, details, literal data, combined filters, empty/reset states and mobile width; screenshots visually inspected."
+          "scope": "Actual Chrome desktop/mobile graph, arrows, Markdown details and source link, file edits reflected in search, literal data, combined filters, empty/reset states and mobile width."
         }
       ]
     },

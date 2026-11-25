@@ -11,7 +11,7 @@ class Element {
 }
 const elements = Object.fromEntries(['detail','type','relation','stats','graph','empty','results','proposals','filters','query','reset'].map(id=>[id,new Element(id)]));
 const requests=[];
-const payload={nodes:[{id:'one',title:'<script>inert</script>',type:'concept',content:'Evidence',source:'source:test',created:'today'},{id:'two',title:'Second',type:'note',content:'Other'}], edges:[{source:'one',target:'two',relation:'supports'}],types:[{name:'concept'},{name:'note'}],relations:[{name:'supports'}],proposals:[{id:'proposal',kind:'link',relation:'supports',reason:'Read evidence'}]};
+const payload={nodes:[{id:'one',title:'<script>inert</script>',type:'concept',content:'Evidence',content_file:'notes/one.md',source:'source:test',created:'today'},{id:'two',title:'Second',type:'note',content:'Other'}], edges:[{source:'one',target:'two',relation:'supports'}],types:[{name:'concept'},{name:'note'}],relations:[{name:'supports'}],proposals:[{id:'proposal',kind:'link',relation:'supports',reason:'Read evidence'}]};
 const sandbox={document:{getElementById:id=>elements[id],createElement:tag=>new Element(tag),createElementNS:(_,tag)=>new Element(tag)},Option:function(text,value){this.textContent=text;this.value=value;},URLSearchParams,fetch:async url=>{requests.push(url);return {ok:true,json:async()=>payload};}};
 elements.filters.reset=()=>{elements.query.value='';elements.type.value='';elements.relation.value='';};
 vm.createContext(sandbox);
@@ -25,6 +25,8 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
  elements.results.children[0].onclick();
  assert.equal(elements.detail.children[0].textContent,'<script>inert</script>');
  assert.equal(elements.detail.children[2].textContent,'Evidence');
+ assert.equal(elements.detail.children[3].textContent,'Open Markdown source');
+ assert.equal(elements.detail.children[3].attrs.href,'/api/content?id=one');
  assert.equal(elements.proposals.children.length,1);
  const groups=elements.graph.children.filter(c=>c.tag==='g');
  groups[1].onkeydown({key:'Enter',preventDefault(){}});

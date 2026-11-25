@@ -4,9 +4,11 @@ Reviewed before implementation by the implementing agent, 2026-11-25.
 No independent reviewer or universal proof is claimed.
 
 1. R9: pin ONTFS, prepare bootstrap and tracked source snapshot; verify revision.
-2. R1/R2/R4/R5/R6: implement RDF store and CLI, then persistence and lifecycle tests.
+2. R1/R2/R4/R5/R6: implement Markdown content plus RDF metadata store and CLI,
+   retryable legacy migration, then persistence and lifecycle tests.
 3. R3: deterministic lexical recall with filters; exercise ties and empty results.
-4. R7: read-only HTTP projection and graph viewer; verify HTTP, JS behavior, and live Chrome rendering/filtering.
+4. R7: read-only HTTP projection and graph viewer with Markdown-backed details
+   and source endpoint; verify HTTP, JS behavior, and live Chrome rendering/filtering.
 5. R8: portable skill plus adapter installation; validate skill metadata.
 6. R10: run full tests, reverse traceability review and executable assurance gate.
 Dependencies: 2 needs 1; 3/4/5 need 2; 6 needs all preceding tasks.

@@ -6,6 +6,7 @@ default config file; otherwise it is `~/.config/mykb/config.json`.
 
 ```sh
 scripts/kb init /path/chosen/by/user
+scripts/kb migrate
 scripts/kb capture --title 'Atomic graph writes' --source 'session:2026-11-25' --locator 'selected discussion' --type best-practice --file /tmp/excerpt.txt
 scripts/kb recall 'atomic graph' --type best-practice --limit 10
 scripts/kb recall '' --relation depends-on
@@ -33,7 +34,19 @@ Suggested links are reified proposals and do not appear as asserted graph edges.
 Approval is atomic and auditable. Ontology additions are additive; renames,
 deletions, content edits and inferred entailments are deliberately outside v1.
 
-Back up the chosen KB's `.ontfs.ttl` (canonical content, vocabularies, links and
-proposal history). ONTFS uses `.ontfs.ttl.lock` during writes. No secondary index
-is required. The JSON config only remembers the path. Never place a private KB
-inside a plugin bundle or commit its data by accident.
+Capture bodies live in separate UTF-8 Markdown files at `notes/<stable-id>.md`.
+The `.ontfs.ttl` graph stores relative `contentFile` references, titles, source
+metadata, original capture checksums, vocabularies, links and proposal history.
+`show`, `recall`, `export` and the browser read those files. Manual Markdown edits
+are visible on the next query or browser refresh. Checksums record the original
+captured text, not subsequent manual edits.
+
+Run `migrate` once on an older RDF-only KB. It writes each body verbatim before
+atomically replacing RDF bodies with file references. Conflicting files cause an
+error; IDs and links stay unchanged. Repeating migration is safe. An interrupted
+write can leave unreferenced Markdown files; retry migration to finish. Legacy
+KBs remain readable but must be migrated before new captures.
+
+Back up `.ontfs.ttl` and `notes/` together. ONTFS uses `.ontfs.ttl.lock` during
+writes. No secondary index is required. The JSON config only remembers the path.
+Never place a private KB inside a plugin bundle or commit its data by accident.

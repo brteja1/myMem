@@ -26,6 +26,7 @@ def parser():
     s = sub.add_parser('proposals'); s.add_argument('--status', default='pending', choices=['pending', 'accepted', 'rejected', ''])
     s = sub.add_parser('decide'); s.add_argument('id'); s.add_argument('decision', choices=['accept', 'reject']); s.add_argument('--reviewer', required=True)
     sub.add_parser('export')
+    sub.add_parser('migrate', help='Move legacy RDF capture bodies into Markdown files')
     s = sub.add_parser('serve'); s.add_argument('--port', type=int, default=8765)
     return p
 
@@ -58,6 +59,7 @@ def main(argv=None):
             elif a.command == 'proposals': result = store.proposals(a.status)
             elif a.command == 'decide': result = store.decide(a.id, a.decision == 'accept', a.reviewer)
             elif a.command == 'export': result = store.export()
+            elif a.command == 'migrate': result = store.migrate()
             elif a.command == 'serve':
                 from .server import serve
                 serve(path, a.port)

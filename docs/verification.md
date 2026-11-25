@@ -1,5 +1,27 @@
 # Verification and delivery boundary
 
+## Markdown storage update, 2026-11-25
+
+Capture bodies now live in individual `notes/*.md` files; ONTFS stores relative
+references and metadata. The configured KB at `/linuxdev/ai_research/localkb` was
+migrated: one capture verified against its original checksum, no RDF bodies left.
+The standalone skill at `~/.agents/skills/research-kb` was refreshed as well.
+
+All 14 Python scenarios pass, including real loopback HTTP. Added checks cover
+exact Markdown bytes, manual edits in recall/export, missing files, path guards,
+legacy migration preserving IDs/links/history, conflicting files, write failure,
+idempotent migration, and updating the installed standalone runtime. JavaScript
+syntax and DOM behavior checks pass. Headless Chrome verified Markdown edits in
+search/details, the source link, graph filters, reset and mobile viewport width.
+
+The report below describes the earlier RDF-only implementation and its assurance
+receipts. The ledger is now maintained through the spec-driven-development workflow;
+current per-check status is available via `assurance.py check ledger.json`.
+Direct test results above are supplemented by fresh runner receipts when checks
+succeed; missing or failed checks remain explicit blockers. ONTFS source was not edited by this update.
+
+## Original implementation verification
+
 2026-11-25, implementing agent review. Python 3.13.9 / rdflib 7.6.0,
 Node 22.22.1; Chrome 158. Exact environment recorded in environment.json.
 

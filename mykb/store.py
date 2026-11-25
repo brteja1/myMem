@@ -8,6 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / 'deps' / 'ONTFS'))
 from ontfs.rdf_handler import OntFSGraph
+from ontfs.storage import atomic_write
 from rdflib import Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, XSD
 
@@ -59,7 +60,7 @@ class Store:
         if not (self.path / '.ontfs.ttl').is_file():
             raise ValueError('KB is not initialized. Run: scripts/kb init PATH')
         self.db = OntFSGraph(str(self.path))
-        if str(self.g.value(KB.schema, KB.version) or '') != '1':
+        if str(self.g.value(KB.schema, KB.version) or '') not in ('1', '2'):
             raise ValueError('KB schema is missing or unsupported. Run init for an existing ONTFS graph.')
 
     @property
@@ -74,9 +75,10 @@ class Store:
         with db.transaction():
             g = db.graph
             version = g.value(KB.schema, KB.version)
-            if version is not None and str(version) != '1':
+            if version is not None and str(version) not in ('1', '2'):
                 raise ValueError('Unsupported research KB schema version: ' + str(version))
-            g.add((KB.schema, KB.version, Literal('1')))
+            if version is None:
+                g.add((KB.schema, KB.version, Literal('2')))
             for kind, values in [('type', SEED_TYPES), ('relation', SEED_RELATIONS)]:
                 for name, description in values.items():
                     uri = term(kind, name)
@@ -102,6 +104,41 @@ class Store:
 
     def value(self, s, p):
         return str(self.g.value(s, p) or '')
+
+    def content_path(self, relative):
+        """Only local Markdown capture files may be referenced by the graph."""
+        if not re.fullmatch(r'notes/[a-zA-Z0-9-]+\.md', relative):
+            raise ValueError('Invalid capture Markdown path')
+        path = self.path / relative
+        if path.is_symlink() or (self.path / 'notes').is_symlink():
+            raise ValueError('Capture Markdown paths must not be symbolic links')
+        return path
+
+    @staticmethod
+    def markdown_name(node):
+        return 'notes/' + hashlib.sha256(str(node).encode()).hexdigest() + '.md'
+
+    def migrate(self):
+        """Publish content files before atomically switching the RDF references."""
+        with self.db.transaction():
+            pending = []
+            for n in self.g.subjects(RDF.type, KB.Capture):
+                legacy = self.g.value(n, KB.content)
+                if legacy is None:
+                    continue
+                relative = self.value(n, KB.contentFile) or self.markdown_name(n)
+                path = self.content_path(relative)
+                content = str(legacy)
+                if path.exists() and path.read_bytes() != content.encode('utf-8'):
+                    raise ValueError('Migration would overwrite different Markdown: ' + relative)
+                pending.append((n, relative, path, content))
+            for n, relative, path, content in pending:
+                atomic_write(path, content)
+                self.g.set((n, KB.contentFile, Literal(relative)))
+                self.g.remove((n, KB.content, None))
+            self.g.set((KB.schema, KB.version, Literal('2')))
+            self.db.is_dirty = True
+        return {'kb': str(self.path), 'migrated': len(pending), 'schemaVersion': 2}
 
     def vocabulary(self, kind):
         return sorted([{'name': self.value(s, RDFS.label), 'description': self.value(s, RDFS.comment),
@@ -130,10 +167,14 @@ class Store:
             raise ValueError('Title, content and source must be nonempty')
         slug(node_type)
         with self.db.transaction():
+            if self.value(KB.schema, KB.version) != '2':
+                raise ValueError('Run scripts/kb migrate to move existing content to Markdown first')
             n = ident()
+            relative = self.markdown_name(n)
+            atomic_write(self.content_path(relative), content)
             known = self._exists('type', node_type)
             for p, value in [(RDF.type, KB.Capture), (KB.nodeType, term('type', node_type if known else 'note')),
-                             (RDFS.label, Literal(title)), (KB.content, Literal(content)),
+                             (RDFS.label, Literal(title)), (KB.contentFile, Literal(relative)),
                              (KB.source, Literal(source)), (KB.locator, Literal(locator)),
                              (KB.created, Literal(now(), datatype=XSD.dateTime)),
                              (KB.checksum, Literal(hashlib.sha256(content.encode()).hexdigest()))]:
@@ -155,7 +196,11 @@ class Store:
 
     def get(self, node):
         n = self._node(node)
-        return {'id': str(n), 'title': self.value(n, RDFS.label), 'content': self.value(n, KB.content),
+        relative = self.value(n, KB.contentFile)
+        content = (self.content_path(relative).read_bytes().decode('utf-8') if relative
+                   else self.value(n, KB.content))
+        return {'id': str(n), 'title': self.value(n, RDFS.label), 'content': content,
+                'content_file': relative,
                 'type': self.value(n, KB.nodeType).rsplit('/', 1)[-1], 'source': self.value(n, KB.source),
                 'locator': self.value(n, KB.locator), 'created': self.value(n, KB.created),
                 'checksum': self.value(n, KB.checksum)}

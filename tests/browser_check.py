@@ -68,6 +68,15 @@ def main():
                 assert js("document.querySelectorAll('#graph line[marker-end]').length") == 1
                 js("document.querySelector('#results button').click()")
                 assert js("document.querySelector('#detail h2').textContent")
+                assert js("document.querySelector('#detail a').textContent") == 'Open Markdown source'
+                assert js("(async()=>{const r=await fetch(document.querySelector('#detail a').href);return (await r.text())===document.querySelector('#detail pre').textContent})()")
+                node = kb.search('Ontology', node_type='concept')[0]
+                (kb.path / node['content_file']).write_text('# Revised Markdown\nUniqueFileContent', encoding='utf-8')
+                js("document.getElementById('query').value='UniqueFileContent';load()")
+                assert js("document.getElementById('stats').textContent") == '1 captures · 0 connections'
+                js("document.querySelector('#results button').click()")
+                assert js("document.querySelector('#detail pre').textContent") == '# Revised Markdown\nUniqueFileContent'
+                js("document.getElementById('query').value='';load()")
                 assert js("document.querySelectorAll('#results script').length") == 0
                 desktop = call('Page.captureScreenshot', format='png')['data']
                 (output / 'viewer-desktop.png').write_bytes(base64.b64decode(desktop))
@@ -87,7 +96,7 @@ def main():
                 assert js('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile viewport overflows'
                 mobile = call('Page.captureScreenshot', format='png')['data']
                 (output / 'viewer-mobile.png').write_bytes(base64.b64decode(mobile))
-                print('Chrome integration passed: rendered graph, arrows, details, literal text, combined filters, empty state and mobile width.')
+                print('Chrome integration passed: graph, Markdown file edits/details/source link, literal text, combined filters, empty state and mobile width.')
             finally:
                 if ws: ws.close()
                 browser.terminate()

@@ -1,7 +1,8 @@
 # Research KB
 
 A portable AI skill plugin for capturing research, recalling it with provenance,
-and exploring an evolving knowledge graph. All agents share one ONTFS RDF store.
+and exploring an evolving knowledge graph. All agents share Markdown capture
+files and one ONTFS RDF metadata graph.
 The agent reviews semantic connections; the CLI supplies lexical candidates and
 keeps suggested links and new types pending until the user approves them.
 
@@ -21,8 +22,13 @@ python3 -m venv .venv
 Open `http://127.0.0.1:8765` for the local graph, search and source details.
 The KB location is selected on first use, remembered in
 `~/.config/mykb/config.json`, and shared across agents. Use `--kb PATH` or
-`--config PATH` before the command for isolated projects. Captured text, types,
-relations, provenance and proposal history live in the KB's `.ontfs.ttl`.
+`--config PATH` before the command for isolated projects. Captured text lives in
+separate `notes/*.md` files. The KB's `.ontfs.ttl` stores file references, types,
+relations, provenance and proposal history. Recall and the browser read the
+Markdown files; details include an Open Markdown source link. Back up both together.
+
+For an existing RDF-only KB, run `scripts/kb migrate` before capturing more content.
+Migration preserves IDs, links and review history and is safe to repeat.
 
 ## Use with agents
 
@@ -41,7 +47,8 @@ with the host agent's tools. No agent account, API key or model SDK is required.
   path and use its `scripts/kb`. Host discovery is optional for this route.
 
 The installer copies the runtime, ONTFS code and license alongside the skill, so
-it works outside this checkout. It refuses to overwrite an installation. Point
+it works outside this checkout. Use `--update` to refresh an existing standalone
+installation while preserving its ONTFS runtime. Point
 its executable at a Python environment with the required rdflib dependency.
 See [adapter details and validation limits](docs/agents.md).
 

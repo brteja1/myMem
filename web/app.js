@@ -6,7 +6,8 @@ function el(tag, text, parent) { const e=document.createElement(tag); e.textCont
 function svg(tag, attrs, parent) { const e=document.createElementNS(NS,tag); for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v); parent.append(e); return e; }
 function detail(n) {
   const d=$('detail');d.replaceChildren();el('h2',n.title,d);el('p',n.type,d);el('pre',n.content,d);
-  const dl=el('dl','',d); for(const key of ['source','locator','created','checksum','id']) {el('dt',key,dl);el('dd',n[key]||'—',dl);}
+  if(n.content_file){const a=el('a','Open Markdown source',d);a.setAttribute('href','/api/content?'+new URLSearchParams({id:n.id}));a.setAttribute('target','_blank');a.setAttribute('rel','noopener');}
+  const dl=el('dl','',d); for(const key of ['content_file','source','locator','created','checksum','id']) {el('dt',key,dl);el('dd',n[key]||'—',dl);}
 }
 function options(id, items) {const s=$(id), current=s.value; s.replaceChildren(new Option(id==='type'?'All types':'All relations','')); items.forEach(x=>s.add(new Option(x.name,x.name)));s.value=current;}
 function render(data) {
