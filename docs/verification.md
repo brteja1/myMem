@@ -1,0 +1,47 @@
+# Verification and delivery boundary
+
+2026-11-25, implementing agent review. Python 3.13.9 / rdflib 7.6.0,
+Node 22.22.1; Chrome 158. Exact environment recorded in environment.json.
+
+- R1/R2: first-run path/config, override, file/stdin capture, exact source text,
+  locator, checksum, UTC date, durable reopening and idempotent init.
+- R3: lexical ranking, stable ID tie break, top-k/zero/empty/no match, combined
+  exact type and incident accepted-relation filtering.
+- R4-R6: unknown type proposals and fallback, rejection/approval, dynamic types,
+  directed future predicates, pending/asserted separation, preserved unrelated
+  triples and concurrent process writes under ONTFS locking.
+- R7: actual HTTP parser and live loopback API checks, no mutation endpoints,
+  host/origin rejection, static paths and filtered JSON. Actual viewer JavaScript
+  also checked with a DOM fixture and in headless Chrome: graph/arrow rendering,
+  node details, literal hostile text, combined filters, empty/reset states and
+  mobile viewport width. Desktop/mobile screenshots visually inspected and stored
+  in .assurance/viewer-desktop.png and .assurance/viewer-mobile.png.
+- R8: Claude/Gemini native manifest validators, skill metadata validation and
+  standalone skill installation/execution outside the checkout.
+- R9: real parent gitlink and ONTFS child checkout pinned at
+  05f166cd3ba37f13984b2746ddbbe56de24d8113; 32 tracked source files hash-checked.
+- R10: all 11 Python scenarios pass with elevated loopback permissions; no skip.
+  JavaScript syntax/behavior and real-browser checks pass. Test docstrings map
+  assertions to requirement IDs and RDFGraph / RankedRetrieval operations.
+
+The original sandbox blocked parent Git writes and sockets. After user permission,
+elevated execution initialized Git, cloned/registered the ONTFS submodule, and
+passed the live checks. The original snapshot was preserved in
+/tmp/mykb-ontfs-backup-xx_n1kd4/ONTFS. No personal KB or host settings were changed.
+
+Checks found and fixed a vocabulary enumeration bug, corrected graph arrows and
+the concurrency test, and exposed an actual browser Reset issue: the button's ID
+shadowed form.reset. The reset action now clears the filters explicitly; the
+browser regression checks the full graph returns. See review.json.
+
+No live AI model sessions or every host/browser version were tested. Claude's
+validator warns about absent author metadata and root CLAUDE.md not being loaded
+as plugin context; the workflow is correctly shipped as a skill. Link/type
+semantics depend on agent review; lexical retrieval has no relevance guarantee.
+No independent stakeholder review, proof or security certification is claimed.
+
+ledger.json uses the requested spec-driven assurance runner. All declared checks
+have fresh successful evidence, including real HTTP, browser and parent gitlink.
+To refresh after changes, run assurance.py impact, rerun affected checks through
+assurance.py run, then assurance.py check. The catalog path is a development
+dependency, not a runtime plugin dependency. Evidence is local and unauthenticated.

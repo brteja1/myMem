@@ -1,0 +1,14 @@
+{
+  "python": "3.13.9",
+  "rdflib": "7.6.0",
+  "node": "v22.22.1",
+  "ontfsRevision": "05f166cd3ba37f13984b2746ddbbe56de24d8113",
+  "limits": [
+    "No live agent model integration tests.",
+    "Elevated execution was required for Git metadata, network and loopback/browser checks in this environment."
+  ],
+  "catalogRoot": "/linuxdev/github/mathematical-abstractions",
+  "gitlinkVerified": true,
+  "browser": "Google Chrome 158; headless desktop 1440x1100 and mobile 390x844",
+  "browserTestDependency": "websocket-client (optional development dependency only)"
+}

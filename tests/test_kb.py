@@ -1,0 +1,241 @@
+"""Behavioral checks mapped to R1-R10 and retrieved catalog operations.
+
+RDFGraph insert/contains: durable capture and proposal/edge separation.
+RankedRetrieval rank/top-k: independently specified score, ties and prefix.
+These are finite tests, not proof of retrieval quality or RDF entailment.
+"""
+import contextlib
+import hashlib
+import io
+import json
+from pathlib import Path
+import subprocess
+import sys
+import tempfile
+import threading
+import unittest
+from urllib.error import HTTPError
+from urllib.request import Request, urlopen
+
+from mykb.cli import main
+from mykb.server import make_server, handler_for
+from mykb.store import Store, KB, term
+from rdflib import Literal, URIRef
+from rdflib.namespace import RDF
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+class KBTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(self.tmp.cleanup)
+        self.path = Path(self.tmp.name) / 'knowledge'
+        self.s = Store.initialize(self.path)
+
+    def capture(self, title='Atomic graph', body='Graph persistence is atomic.', kind='concept'):
+        return self.s.capture(title, body, 'session:test', kind, 'selected excerpt')
+
+    def test_persistence_provenance_and_unrelated_triples(self):
+        """R2/R6/R10; RDFGraph-insert/contains with exact literal preservation."""
+        triple = (URIRef('urn:other:s'), URIRef('urn:other:p'), Literal('keep me'))
+        with self.s.db.transaction():
+            self.s.g.add(triple); self.s.db.is_dirty = True
+        text = 'Evidence α\n<script>alert(1)</script>\nQuotes: "yes"'
+        n = self.capture(body=text)['node']
+        reopened = Store(self.path)
+        self.assertEqual(reopened.get(n['id'])['content'], text)
+        self.assertEqual(n['checksum'], hashlib.sha256(text.encode()).hexdigest())
+        self.assertEqual(n['source'], 'session:test')
+        self.assertEqual(n['locator'], 'selected excerpt')
+        self.assertIn('+00:00', n['created'])
+        self.assertIn(triple, reopened.g)
+        Store.initialize(self.path)
+        self.assertEqual(Store(self.path).get(n['id']), n)
+
+    def test_every_capture_suggestions_and_separate_assertions(self):
+        """R5; RDFGraph-contains: pending reification does not assert an edge."""
+        first = self.capture()
+        self.assertEqual(first['proposals'], [])
+        second = self.capture(title='Atomic operations')
+        self.assertTrue(second['candidates'])
+        self.assertEqual(self.s.edges(), [])
+        p = self.s.proposals()[0]
+        self.assertIn('Shared tokens:', p['reason'])
+        self.s.decide(p['id'], True, 'test user')
+        self.assertEqual(self.s.edges(), [{'source': second['node']['id'], 'relation': 'related-to', 'target': first['node']['id']}])
+        with self.assertRaises(ValueError): self.s.decide(p['id'], True, 'test user')
+        self.assertEqual(self.s.proposals('accepted')[0]['reviewer'], 'test user')
+        unmatched = self.capture('Zebra', 'Savannah wildlife')
+        self.assertEqual(unmatched['candidates'], [])
+        self.assertIn('No lexical overlap', unmatched['message'])
+
+    def test_unknown_type_and_additive_vocabulary(self):
+        """R4/R6; proposed type adoption reclassifies only its intended node."""
+        old = self.capture('Existing note', 'Content', 'note')['node']
+        result = self.capture('Experimental setup', 'Samples measured', 'experiment')
+        new = result['node']
+        self.assertEqual(new['type'], 'note')
+        p = next(p for p in self.s.proposals() if p['kind'] == 'type')
+        self.assertIn('Alternatives:', p['reason'])
+        self.s.decide(p['id'], False, 'user')
+        self.assertEqual(self.s.get(new['id'])['type'], 'note')
+        proposal = self.s.propose_vocab('type', 'experiment', 'Setup and measured observations', 'note', new['id'])
+        self.s.decide(proposal, True, 'user')
+        reopened = Store(self.path)
+        self.assertEqual(reopened.get(new['id'])['type'], 'experiment')
+        self.assertEqual(reopened.get(old['id'])['type'], 'note')
+        self.assertIn('experiment', [v['name'] for v in reopened.vocabulary('type')])
+        self.assertGreater(len(list(reopened.g.subjects(RDF.type, KB.VocabularyEvent))), 13)
+        self.assertEqual(len(reopened.search('', 'experiment')), 1)
+
+    def test_new_relation_direction_and_search_filters(self):
+        """R3/R5/R6: future predicates participate without code changes."""
+        a = self.capture('Battery experiment', 'Measured lithium capacity', 'note')['node']['id']
+        b = self.capture('Battery concept', 'Lithium battery model', 'concept')['node']['id']
+        p = self.s.propose_vocab('relation', 'tests', 'Source experiment tests target concept', 'related-to')
+        self.s.decide(p, True, 'user')
+        p = self.s.propose_link(a, 'tests', b, 'Measurement tests capacity model')
+        self.assertEqual(self.s.search('', relation='tests'), [])
+        self.s.decide(p, True, 'user')
+        self.assertIn({'source': a, 'relation': 'tests', 'target': b}, self.s.edges())
+        self.assertEqual({n['id'] for n in self.s.search('', relation='tests')}, {a, b})
+        self.assertEqual([n['id'] for n in self.s.search('lithium', 'concept', 'tests')], [b])
+        self.assertEqual(self.s.search('unmatched'), [])
+        self.assertEqual(self.s.search('', 'missing-type'), [])
+        exported = self.s.export('', 'concept')
+        self.assertEqual(len(exported['nodes']), 1)
+        self.assertEqual(exported['edges'], [])
+
+    def test_ranking_prefix_ties_and_zero(self):
+        """R3; RankedRetrieval-rank/top-k, exact independently specified scores."""
+        a = self.capture('Graph', 'Graph model')['node']
+        b = self.capture('Other', 'Graph model')['node']
+        c = self.capture('Other', 'Graph model')['node']
+        expected = [a['id']] + sorted([b['id'], c['id']])
+        actual = self.s.search('GRAPH')
+        self.assertEqual([n['id'] for n in actual], expected)
+        self.assertEqual([n['score'] for n in actual], [4, 1, 1])
+        for k in range(5):
+            self.assertEqual([n['id'] for n in self.s.search('graph', limit=k)], expected[:k])
+        self.assertEqual(self.s.search('graph', limit=0), [])
+        self.assertEqual(self.s.search('absent'), [])
+        with self.assertRaises(ValueError): self.s.search(limit=-1)
+
+    def test_invalid_mutations_are_atomic(self):
+        """R2/R4/R5/R10: invalid inputs preserve the canonical file."""
+        node = self.capture()['node']['id']
+        before = (self.path / '.ontfs.ttl').read_bytes()
+        operations = [lambda: self.capture(body=''),
+                      lambda: self.s.capture('Title', 'Body', ''),
+                      lambda: self.s.propose_vocab('type', '../bad', 'description'),
+                      lambda: self.s.propose_vocab('type', 'experiment', 'description', 'missing'),
+                      lambda: self.s.propose_link(node, 'supports', 'urn:missing', 'reason'),
+                      lambda: self.s.propose_link(node, 'missing', node, 'reason'),
+                      lambda: self.s.decide('urn:missing', True, 'reviewer')]
+        for op in operations:
+            with self.assertRaises(ValueError): op()
+            self.assertEqual((self.path / '.ontfs.ttl').read_bytes(), before)
+
+    def test_cli_config_file_stdin_and_override(self):
+        """R1/R2/R8: first-run, explicit config, file capture and KB override."""
+        config = Path(self.tmp.name) / 'config.json'
+        def run(args, text=''):
+            out, err = io.StringIO(), io.StringIO()
+            with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err), RedirectStdin(io.StringIO(text)):
+                code = main(['--config', str(config)] + args)
+            return code, out.getvalue(), err.getvalue()
+        code, _, error = run(['recall'])
+        self.assertEqual(code, 2); self.assertIn('First run', error)
+        self.assertEqual(run(['init', str(self.path)])[0], 0)
+        file = Path(self.tmp.name) / 'note.txt'; file.write_text('File evidence α')
+        code, out, _ = run(['capture', '--title', 'File', '--source', str(file), '--file', str(file)])
+        self.assertEqual(code, 0); self.assertEqual(json.loads(out)['node']['content'], 'File evidence α')
+        code, out, _ = run(['capture', '--title', 'Stdin', '--source', 'session:test'], 'selected session text')
+        self.assertEqual(code, 0); self.assertEqual(json.loads(out)['node']['content'], 'selected session text')
+        other = Path(self.tmp.name) / 'other'; Store.initialize(other)
+        self.assertEqual(json.loads(run(['--kb', str(other), 'recall'])[1]), [])
+        self.assertEqual(len(json.loads(run(['recall'])[1])), 2)
+
+    def test_http_read_only_filters_and_hosts(self):
+        """R7: real HTTP projection, query filtering, static assets and isolation."""
+        self.capture(body='<script>inert content</script>')
+        try:
+            server = make_server(self.path, 0)
+        except PermissionError as error:
+            self.skipTest('Environment disallows loopback sockets: ' + str(error))
+        thread = threading.Thread(target=server.serve_forever, daemon=True); thread.start()
+        self.addCleanup(thread.join, 3)
+        self.addCleanup(server.server_close)
+        self.addCleanup(server.shutdown)
+        url = f'http://127.0.0.1:{server.server_port}'
+        with urlopen(url + '/api/graph?q=atomic&type=concept') as r:
+            self.assertEqual(len(json.load(r)['nodes']), 1)
+        with urlopen(url + '/api/graph?q=zzzz') as r:
+            self.assertEqual(json.load(r)['nodes'], [])
+        with urlopen(url + '/') as r:
+            self.assertIn(b'Knowledge graph', r.read())
+            self.assertIn("script-src 'self'", r.headers['Content-Security-Policy'])
+        for request, code in [(Request(url + '/', headers={'Host': 'evil.example'}), 403),
+                              (Request(url + '/', headers={'Origin': 'https://evil.example'}), 403),
+                              (Request(url + '/api/graph', method='POST'), 501),
+                              (Request(url + '/../../dependency-lock.json'), 404)]:
+            with self.assertRaises(HTTPError) as e: urlopen(request)
+            self.assertEqual(e.exception.code, code)
+
+    def test_http_handler_in_memory(self):
+        """R7: exercise actual HTTP parser/handler without a network socket."""
+        from types import SimpleNamespace
+        self.capture(body='<script>inert content</script>')
+        class Connection:
+            def __init__(self, request):
+                self.input = io.BytesIO(request)
+                self.output = io.BytesIO()
+            def makefile(self, mode, *args): return self.input
+            def sendall(self, data): self.output.write(data)
+        def request(path='/', method='GET', headers=''):
+            conn = Connection(f'{method} {path} HTTP/1.0\r\nHost: 127.0.0.1:8765\r\n{headers}\r\n'.encode())
+            handler_for(self.path)(conn, ('127.0.0.1', 1), SimpleNamespace(server_port=8765))
+            return conn.output.getvalue().split(b'\r\n\r\n', 1)
+        head, body = request('/api/graph?q=atomic&type=concept')
+        self.assertIn(b'200 OK', head)
+        self.assertEqual(len(json.loads(body)['nodes']), 1)
+        self.assertIn('<script>', json.loads(body)['nodes'][0]['content'])
+        self.assertEqual(json.loads(request('/api/graph?q=zzzz')[1])['nodes'], [])
+        self.assertIn(b"script-src 'self'", request()[0])
+        for path, method, headers, status in [('/', 'GET', 'Origin: https://evil.example\r\n', b'403'),
+                                              ('/api/graph', 'POST', '', b'501'),
+                                              ('/../../dependency-lock.json', 'GET', '', b'404')]:
+            self.assertIn(status, request(path, method, headers)[0])
+        for path in ['/app.js', '/style.css']:
+            self.assertIn(b'200 OK', request(path)[0])
+
+    def test_concurrent_capture_preserves_all_writes(self):
+        """R6/R10: ONTFS cross-process transaction prevents lost updates."""
+        file = Path(self.tmp.name) / 'concurrent.txt'; file.write_text('Concurrent graph evidence')
+        processes = [subprocess.Popen([sys.executable, str(ROOT / 'scripts/kb'), '--kb', str(self.path),
+                     'capture', '--title', f'Worker {i}', '--source', 'test:concurrent', '--file', str(file)],
+                     stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True)
+                     for i in range(4)]
+        for process in processes:
+            out, err = process.communicate()
+            self.assertEqual(process.returncode, 0, err)
+        self.assertEqual(len(Store(self.path).search('')), 4)
+
+    def test_installed_skill_executes_outside_checkout(self):
+        """R8: self-contained copy and launcher work from another directory."""
+        destination = Path(self.tmp.name) / 'agent-skills'
+        subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), '--destination', str(destination)], check=True, capture_output=True)
+        launcher = destination / 'research-kb/scripts/kb'
+        p = subprocess.run([sys.executable, str(launcher), '--kb', str(self.path), 'recall'], cwd=self.tmp.name, check=True, capture_output=True, text=True)
+        self.assertEqual(json.loads(p.stdout), [])
+        p = subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), '--destination', str(destination)], capture_output=True)
+        self.assertEqual(p.returncode, 2)
+
+
+# contextlib has no redirect_stdin in supported Python versions.
+class RedirectStdin(contextlib._RedirectStream):
+    _stream = 'stdin'
+
+
+if __name__ == '__main__': unittest.main()
