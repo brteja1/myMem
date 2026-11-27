@@ -1,0 +1,77 @@
+{
+  "reviewer": "implementing agent; same-agent review",
+  "date": "2026-11-25",
+  "scope": "R1-R10 contract, source, reverse traceability and finite checks",
+  "requirementsReviewed": [
+    "R1",
+    "R2",
+    "R3",
+    "R4",
+    "R5",
+    "R6",
+    "R7",
+    "R8",
+    "R9",
+    "R10"
+  ],
+  "fixedFindings": [
+    "Vocabulary enumeration initially included relation proposals, causing search failure; now restricted to Vocabulary resources and covered by new-relation lifecycle test.",
+    "Graph relation direction initially used a horizontal text arrow; actual SVG arrow markers now point to the target.",
+    "Concurrent test now supplies files at process launch so writers genuinely overlap.",
+    "Live Chrome testing exposed HTML form.reset shadowing by the Reset button ID. Reset now explicitly clears the three filters; browser regression verifies the full graph returns."
+  ],
+  "limitations": [
+    "R8: no live model sessions; manifests and standalone bundle are checked, not all host versions.",
+    "Semantic link/type suggestions depend on an agent following the skill; lexical candidates are a bounded heuristic.",
+    "No independent stakeholder review, proof, security certification or retrieval quality benchmark."
+  ],
+  "resolvedEnvironmentGates": [
+    "Parent Git initialized; real ONTFS submodule registered and pinned, original snapshot preserved at /tmp/mykb-ontfs-backup-xx_n1kd4/ONTFS.",
+    "Elevated live HTTP and Chrome checks now pass, including combined filters and mobile width. Desktop/mobile screenshots inspected."
+  ],
+  "maintenanceReview": {
+    "reviewer": "implementing agent; same-agent review",
+    "date": "2026-11-25",
+    "scope": "Markdown storage and AGENTS.md lifecycle maintenance instructions",
+    "findings": [
+      "R2/R3/R6: bodies are stored in separate Markdown files; capture metadata and directed relationships remain RDF. Recall/export read current files.",
+      "R2/R5: migration preserves IDs, metadata, edges and proposal history, preflights conflicts and publishes files before graph references. Interrupted publication can leave orphan files; retry is supported.",
+      "R7: browser details use Markdown-backed API content and an inert text source endpoint; file references reject traversal and symbolic links.",
+      "R8: standalone update preserves ONTFS source and retains shared location configuration.",
+      "AGENTS.md now requires the named spec-driven-development skill, existing ledger, impact analysis, affected-check reruns and explicit reporting of blockers."
+    ],
+    "limitations": [
+      "Finite tests and same-agent inspection, no independent review or formal proof.",
+      "Manual content edits do not update original capture checksums; backups require RDF and Markdown together.",
+      "External skill and assurance runner paths are machine-specific dependencies; unavailable tools must be reported."
+    ]
+  },
+  "skillRenameReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R8 skill discovery rename and R1/R6 compatibility",
+    "decisions": [
+      "User-facing name myMem; lowercase mymem for skill folder/frontmatter and plugin identifiers.",
+      "Keep mykb module/config, MYKB_CONFIG, RDF namespace and stored captures compatible.",
+      "Rename shared installation, refresh its runtime and verify configured recall; no old duplicate skill."
+    ],
+    "limitations": [
+      "Host reload may be required for skill discovery.",
+      "Metadata and packaging tests do not test live model sessions."
+    ]
+  },
+  "namespaceUpgradeReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R2/R5/R6/R8 schema-3 namespace upgrade; supersedes DEC-001 namespace preservation",
+    "findings": [
+      "Explicit locked migration converts URI terms and proposal endpoint literals; literal source text and content files are preserved.",
+      "Destination collisions and unknown versions fail; backup is published before mutation and tests cover backup failure and retry.",
+      "Caller IDs change prefixes; existing opaque content paths remain valid; installation refresh preserves ONTFS."
+    ],
+    "limitations": [
+      "Finite tests and same-agent review; no universal proof.",
+      "Graph backup plus unchanged notes permits restoration; external bookmarks require updated IDs."
+    ]
+  }
+}

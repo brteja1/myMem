@@ -1,0 +1,690 @@
+{
+  "schemaVersion": 1,
+  "name": "myMem: portable ONTFS research memory",
+  "dependencyGraphComplete": false,
+  "decisions": [],
+  "artifacts": [
+    {
+      "id": "A1",
+      "path": ".claude-plugin/plugin.json",
+      "role": "implementation"
+    },
+    {
+      "id": "A2",
+      "path": ".codex-plugin/plugin.json",
+      "role": "implementation"
+    },
+    {
+      "id": "A3",
+      "path": ".gitignore",
+      "role": "toolchain"
+    },
+    {
+      "id": "A4",
+      "path": ".gitmodules",
+      "role": "toolchain"
+    },
+    {
+      "id": "A5",
+      "path": "AGENTS.md",
+      "role": "specification"
+    },
+    {
+      "id": "A6",
+      "path": "CLAUDE.md",
+      "role": "specification"
+    },
+    {
+      "id": "A7",
+      "path": "GEMINI.md",
+      "role": "specification"
+    },
+    {
+      "id": "A8",
+      "path": "README.md",
+      "role": "release"
+    },
+    {
+      "id": "A9",
+      "path": "dependency-lock.json",
+      "role": "toolchain"
+    },
+    {
+      "id": "A10",
+      "path": "docs/agents.md",
+      "role": "implementation"
+    },
+    {
+      "id": "A11",
+      "path": "docs/dependency-files.json",
+      "role": "toolchain"
+    },
+    {
+      "id": "A12",
+      "path": "docs/environment.json",
+      "role": "environment"
+    },
+    {
+      "id": "A13",
+      "path": "docs/plan.md",
+      "role": "specification"
+    },
+    {
+      "id": "A14",
+      "path": "docs/review.json",
+      "role": "checker"
+    },
+    {
+      "id": "A15",
+      "path": "docs/spec.md",
+      "role": "requirement"
+    },
+    {
+      "id": "A16",
+      "path": "docs/verification.md",
+      "role": "release"
+    },
+    {
+      "id": "A17",
+      "path": "gemini-extension.json",
+      "role": "implementation"
+    },
+    {
+      "id": "A18",
+      "path": "mykb/__init__.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A19",
+      "path": "mykb/cli.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A20",
+      "path": "mykb/server.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A21",
+      "path": "mykb/store.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A22",
+      "path": "requirements.txt",
+      "role": "toolchain"
+    },
+    {
+      "id": "A23",
+      "path": "scripts/bootstrap.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A24",
+      "path": "scripts/check_release.py",
+      "role": "checker"
+    },
+    {
+      "id": "A25",
+      "path": "scripts/install.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A26",
+      "path": "scripts/kb",
+      "role": "implementation"
+    },
+    {
+      "id": "A27",
+      "path": "skills/mymem/SKILL.md",
+      "role": "implementation"
+    },
+    {
+      "id": "A28",
+      "path": "skills/mymem/references/commands.md",
+      "role": "implementation"
+    },
+    {
+      "id": "A29",
+      "path": "skills/mymem/scripts/kb",
+      "role": "implementation"
+    },
+    {
+      "id": "A30",
+      "path": "tests/test_kb.py",
+      "role": "checker"
+    },
+    {
+      "id": "A31",
+      "path": "tests/test_viewer.cjs",
+      "role": "checker"
+    },
+    {
+      "id": "A32",
+      "path": "web/app.js",
+      "role": "implementation"
+    },
+    {
+      "id": "A33",
+      "path": "web/index.html",
+      "role": "implementation"
+    },
+    {
+      "id": "A34",
+      "path": "web/style.css",
+      "role": "implementation"
+    },
+    {
+      "id": "A35",
+      "path": "tests/browser_check.py",
+      "role": "checker"
+    },
+    {
+      "id": "A36",
+      "path": "mathematical-abstractions-formal-reasoning/PROJECT_MEMORY.md",
+      "role": "specification"
+    },
+    {
+      "id": "A37",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/README.md",
+      "role": "specification"
+    },
+    {
+      "id": "A38",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/catalog-lookup-log.md",
+      "role": "specification"
+    },
+    {
+      "id": "A39",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/consistency.md",
+      "role": "specification"
+    },
+    {
+      "id": "A40",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/decisions.md",
+      "role": "specification"
+    },
+    {
+      "id": "A41",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/derivations.md",
+      "role": "specification"
+    },
+    {
+      "id": "A42",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/tests.md",
+      "role": "specification"
+    }
+  ],
+  "requirements": [
+    {
+      "id": "R1",
+      "statement": "R1: Explicit first-run `init PATH` selects storage; an uninitialized invocation",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R1",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    },
+    {
+      "id": "R2",
+      "statement": "Capture exact UTF-8 Markdown bodies and provenance; explicit schema-3 migration changes legacy URI prefixes while preserving suffixes, links, content and history.",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R2",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
+      }
+    },
+    {
+      "id": "R3",
+      "statement": "R3: Recall uses deterministic lexical ranking, stable identifier tie breaks,",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R3",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    },
+    {
+      "id": "R4",
+      "statement": "R4: Seed concept, best-practice, note, meeting, research-finding and question",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R4",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    },
+    {
+      "id": "R5",
+      "statement": "R5: Each capture reports ranked existing-node candidates and pending related-to",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R5",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    },
+    {
+      "id": "R6",
+      "statement": "ONTFS RDF is authoritative for metadata, vocabulary, relations and review history; Markdown is authoritative for capture bodies.",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R6",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
+      }
+    },
+    {
+      "id": "R7",
+      "statement": "Loopback-only read-only viewer displays filtered graph, Markdown-backed details and source links, provenance and proposals.",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R7",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    },
+    {
+      "id": "R8",
+      "statement": "Ship portable mymem skill and adapters with shared config; explicitly migrate legacy namespace to urn:mymem: in repository and installed KB.",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R8",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
+      }
+    },
+    {
+      "id": "R9",
+      "statement": "R9: Pin ONTFS as a Git submodule. Where parent Git metadata is read-only,",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R9",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    },
+    {
+      "id": "R10",
+      "statement": "R10: Test persistence, proposal lifecycle, filtering/ranking, vocabulary growth,",
+      "origin": "derived",
+      "source": "A15",
+      "locator": "R10",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
+        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+      }
+    }
+  ],
+  "obligations": [
+    {
+      "id": "O1",
+      "statement": "Capture, recall and additive ontology follow the resolved software contract.",
+      "requirements": [
+        "R1",
+        "R2",
+        "R3",
+        "R4",
+        "R5",
+        "R6",
+        "R10"
+      ],
+      "artifacts": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
+      ],
+      "dependsOn": [],
+      "assumptions": [
+        "Trusted filesystem, rdflib and pinned ONTFS; tests are finite; no formal proof."
+      ],
+      "catalog": [
+        {
+          "id": "urn:csabs:concept/RDFGraph",
+          "mapping": {
+            "carrier": "Finite set of RDF triples in the canonical ONTFS rdflib graph.",
+            "equality": "Exact RDF term identity and triple membership.",
+            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance.",
+            "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
+            "scope": "Software contract instances for R1-R10; tests inspect finite cases.",
+            "limitations": "No entailment, SHACL conformance, ontology consistency or universal proof."
+          }
+        },
+        {
+          "id": "urn:csabs:concept/RankedRetrieval",
+          "mapping": {
+            "carrier": "Finite capture IDs selected by lexical overlap and exact filters; integer scores.",
+            "equality": "Exact integer scores and stable string IDs.",
+            "operations": "Score title hits 3 and content hits 1; descending score then ascending ID; top-k prefix.",
+            "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
+            "scope": "Software contract instances for R1-R10; tests inspect finite cases.",
+            "limitations": "No semantic relevance, recall quality or probabilistic guarantee."
+          }
+        }
+      ],
+      "evidenceRequired": [
+        "test",
+        "review"
+      ],
+      "checks": [
+        {
+          "id": "behavior",
+          "kind": "test",
+          "argv": [
+            "python3",
+            "-m",
+            "unittest",
+            "discover",
+            "-s",
+            "tests",
+            "-v"
+          ],
+          "scope": "Sixteen scenarios including explicit schema-3 namespace upgrade, backup/retry, collision rejection, proposal history, Markdown preservation, HTTP and portable installation."
+        },
+        {
+          "id": "review",
+          "kind": "review",
+          "argv": [
+            "python3",
+            "scripts/check_release.py",
+            "review"
+          ],
+          "scope": "Validate the recorded same-agent review receipt, not identity or semantic correctness.",
+          "reviewer": "implementing agent; same-agent review",
+          "rationale": "Contract-to-source and reverse traceability review recorded with limitations in docs/review.json."
+        }
+      ]
+    },
+    {
+      "id": "O2",
+      "statement": "Local read-only graph viewer exposes filtered graph and source details.",
+      "requirements": [
+        "R7"
+      ],
+      "artifacts": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
+      ],
+      "dependsOn": [
+        "O1"
+      ],
+      "assumptions": [
+        "Modern Chrome browser, websocket-client and loopback sockets available during integration checks. Other browser engines are not verified."
+      ],
+      "catalog": [
+        {
+          "id": "urn:csabs:concept/RDFGraph",
+          "mapping": {
+            "carrier": "Finite set of RDF triples in the canonical ONTFS rdflib graph.",
+            "equality": "Exact RDF term identity and triple membership.",
+            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance.",
+            "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
+            "scope": "Software contract instances for R1-R10; tests inspect finite cases.",
+            "limitations": "No entailment, SHACL conformance, ontology consistency or universal proof."
+          }
+        }
+      ],
+      "evidenceRequired": [
+        "test"
+      ],
+      "checks": [
+        {
+          "id": "javascript",
+          "kind": "test",
+          "argv": [
+            "node",
+            "--check",
+            "web/app.js"
+          ],
+          "scope": "JavaScript syntax."
+        },
+        {
+          "id": "viewer",
+          "kind": "test",
+          "argv": [
+            "node",
+            "tests/test_viewer.cjs"
+          ],
+          "scope": "Minimal DOM fixture, not browser rendering."
+        },
+        {
+          "id": "live-http",
+          "kind": "test",
+          "argv": [
+            "python3",
+            "scripts/check_release.py",
+            "live-http"
+          ],
+          "scope": "Real loopback HTTP required; fails when sockets prohibited."
+        },
+        {
+          "id": "browser",
+          "kind": "test",
+          "argv": [
+            "python3",
+            "tests/browser_check.py"
+          ],
+          "scope": "Actual Chrome desktop/mobile graph, arrows, Markdown details and source link, file edits reflected in search, literal data, combined filters, empty/reset states and mobile width."
+        }
+      ]
+    },
+    {
+      "id": "O3",
+      "statement": "Portable skill packaging and pinned ONTFS Git dependency are verifiable.",
+      "requirements": [
+        "R8",
+        "R9"
+      ],
+      "artifacts": [
+        "A1",
+        "A2",
+        "A3",
+        "A4",
+        "A5",
+        "A6",
+        "A7",
+        "A8",
+        "A9",
+        "A10",
+        "A11",
+        "A12",
+        "A13",
+        "A14",
+        "A15",
+        "A16",
+        "A17",
+        "A18",
+        "A19",
+        "A20",
+        "A21",
+        "A22",
+        "A23",
+        "A24",
+        "A25",
+        "A26",
+        "A27",
+        "A28",
+        "A29",
+        "A30",
+        "A31",
+        "A32",
+        "A33",
+        "A34",
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
+      ],
+      "dependsOn": [
+        "O1"
+      ],
+      "assumptions": [
+        "Agent hosts support SKILL.md execution; no live model tests; no global host configuration modified."
+      ],
+      "catalog": [
+        {
+          "id": "urn:csabs:concept/RDFGraph",
+          "mapping": {
+            "carrier": "Finite set of RDF triples in the canonical ONTFS rdflib graph.",
+            "equality": "Exact RDF term identity and triple membership.",
+            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance.",
+            "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
+            "scope": "Software contract instances for R1-R10; tests inspect finite cases.",
+            "limitations": "No entailment, SHACL conformance, ontology consistency or universal proof."
+          }
+        }
+      ],
+      "evidenceRequired": [
+        "test"
+      ],
+      "checks": [
+        {
+          "id": "dependency",
+          "kind": "test",
+          "argv": [
+            "python3",
+            "scripts/check_release.py",
+            "dependency"
+          ],
+          "scope": "Per-file exact pinned source snapshot hashes."
+        },
+        {
+          "id": "gitlink",
+          "kind": "test",
+          "argv": [
+            "python3",
+            "scripts/bootstrap.py",
+            "--check"
+          ],
+          "scope": "Real parent Git gitlink and child revision required."
+        },
+        {
+          "id": "claude",
+          "kind": "test",
+          "argv": [
+            "claude",
+            "plugin",
+            "validate",
+            "."
+          ],
+          "scope": "Native Claude manifest validator."
+        },
+        {
+          "id": "gemini",
+          "kind": "test",
+          "argv": [
+            "gemini",
+            "extensions",
+            "validate",
+            "."
+          ],
+          "scope": "Native Gemini extension validator."
+        }
+      ]
+    }
+  ]
+}

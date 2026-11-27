@@ -1,0 +1,9 @@
+#!/usr/bin/env python3
+"""Locate the shared runtime in a plugin checkout or standalone skill bundle."""
+import runpy
+import sys
+from pathlib import Path
+skill = Path(__file__).resolve().parents[1]
+root = skill / 'runtime' if (skill / 'runtime').is_dir() else skill.parents[1]
+sys.path.insert(0, str(root))
+runpy.run_path(str(root / 'scripts' / 'kb'), run_name='__main__')
