@@ -178,6 +178,16 @@
       "id": "A35",
       "path": "tests/browser_check.py",
       "role": "checker"
+    },
+    {
+      "id": "A43",
+      "path": "mykb/archive.py",
+      "role": "implementation"
+    },
+    {
+      "id": "A44",
+      "path": "tests/test_archive.py",
+      "role": "checker"
     }
   ],
   "requirements": [
@@ -300,6 +310,18 @@
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
         "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
       }
+    },
+    {
+      "id": "R11",
+      "statement": "Portable ZIP export and validated additive import with snapshot-bound semantic duplicate review and explicit user approval.",
+      "origin": "human",
+      "source": "A15",
+      "locator": "R11",
+      "validation": {
+        "status": "accepted",
+        "reviewer": "implementing agent; interpretation of user request, same-agent review",
+        "rationale": "User requested portable KB plus Markdown ZIP, later import and semantic duplicate visibility; explicitly permitted removing CLI JSON export. Limits and reviewed keep-separate merge are documented implementation choices."
+      }
     }
   ],
   "obligations": [
@@ -313,7 +335,8 @@
         "R4",
         "R5",
         "R6",
-        "R10"
+        "R10",
+        "R11"
       ],
       "artifacts": [
         "A1",
@@ -350,7 +373,9 @@
         "A32",
         "A33",
         "A34",
-        "A35"
+        "A35",
+        "A43",
+        "A44"
       ],
       "dependsOn": [],
       "assumptions": [
@@ -361,10 +386,10 @@
           "id": "urn:csabs:concept/RDFGraph",
           "mapping": {
             "carrier": "Finite set of RDF triples in the canonical ONTFS rdflib graph.",
-            "equality": "Exact RDF term identity and triple membership.",
-            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance.",
+            "equality": "Exact RDF term identity and triple membership; graph roundtrip and shared blank structures compared by isomorphism fixing IRIs/literals.",
+            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance. Archive import uses RDFGraph-insert/contains and RDFGraph-isomorphic for preservation and shared resource definition checks; scoped blank nodes prevent aliasing.",
             "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
-            "scope": "Software contract instances for R1-R10; tests inspect finite cases.",
+            "scope": "Software contract instances for R1-R11; tests inspect finite cases, not semantic duplicate equivalence.",
             "limitations": "No entailment, SHACL conformance, ontology consistency or universal proof."
           }
         },
@@ -397,7 +422,7 @@
             "tests",
             "-v"
           ],
-          "scope": "Sixteen scenarios including explicit schema-3 namespace upgrade, backup/retry, collision rejection, proposal history, Markdown preservation, HTTP and portable installation."
+          "scope": "Twenty-three scenarios including ZIP roundtrip, semantic review, stale snapshots and races, conflicting resources/files, unsafe/corrupt inputs, failure/retry, installed CLI, namespace migration and HTTP."
         },
         {
           "id": "review",
@@ -454,7 +479,9 @@
         "A32",
         "A33",
         "A34",
-        "A35"
+        "A35",
+        "A43",
+        "A44"
       ],
       "dependsOn": [
         "O1"
@@ -524,7 +551,8 @@
       "statement": "Portable skill packaging and pinned ONTFS Git dependency are verifiable.",
       "requirements": [
         "R8",
-        "R9"
+        "R9",
+        "R11"
       ],
       "artifacts": [
         "A1",
@@ -561,7 +589,9 @@
         "A32",
         "A33",
         "A34",
-        "A35"
+        "A35",
+        "A43",
+        "A44"
       ],
       "dependsOn": [
         "O1"

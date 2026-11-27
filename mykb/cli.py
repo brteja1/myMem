@@ -25,7 +25,9 @@ def parser():
     s = sub.add_parser('propose-link'); s.add_argument('subject'); s.add_argument('relation'); s.add_argument('target'); s.add_argument('--reason', required=True)
     s = sub.add_parser('proposals'); s.add_argument('--status', default='pending', choices=['pending', 'accepted', 'rejected', ''])
     s = sub.add_parser('decide'); s.add_argument('id'); s.add_argument('decision', choices=['accept', 'reject']); s.add_argument('--reviewer', required=True)
-    sub.add_parser('export')
+    s = sub.add_parser('export', help='Export complete KB to a ZIP archive'); s.add_argument('archive')
+    s = sub.add_parser('import', help='Preview archive and semantic duplicates; apply only after review')
+    s.add_argument('archive'); s.add_argument('--apply', action='store_true'); s.add_argument('--review', help='Approved semantic review JSON file')
     sub.add_parser('migrate', help='Upgrade legacy namespaces and RDF bodies to the current schema')
     s = sub.add_parser('serve'); s.add_argument('--port', type=int, default=8765)
     return p
@@ -47,6 +49,12 @@ def main(argv=None):
                 if not config.is_file():
                     raise ValueError('First run: ask the user for a KB location, then run scripts/kb init PATH')
                 path = json.loads(config.read_text())['kb']
+            if a.command == 'import':
+                from .archive import import_archive
+                review = json.loads(Path(a.review).read_text(encoding='utf-8')) if a.review else None
+                result = import_archive(path, a.archive, a.apply, review)
+                print(json.dumps(result, ensure_ascii=False, indent=2))
+                return 0
             store = Store(path, allow_legacy=a.command == 'migrate')
             if a.command == 'capture':
                 content = Path(a.file).read_text(encoding='utf-8') if a.file else sys.stdin.read()
@@ -58,7 +66,9 @@ def main(argv=None):
             elif a.command == 'propose-link': result = {'id': store.propose_link(a.subject, a.relation, a.target, a.reason)}
             elif a.command == 'proposals': result = store.proposals(a.status)
             elif a.command == 'decide': result = store.decide(a.id, a.decision == 'accept', a.reviewer)
-            elif a.command == 'export': result = store.export()
+            elif a.command == 'export':
+                from .archive import export_archive
+                result = export_archive(store, a.archive)
             elif a.command == 'migrate': result = store.migrate()
             elif a.command == 'serve':
                 from .server import serve

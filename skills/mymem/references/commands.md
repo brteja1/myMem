@@ -19,7 +19,9 @@ scripts/kb propose-vocabulary relation tests --description 'Source experiment te
 scripts/kb propose-link SOURCE_ID supports TARGET_ID --reason 'Specific evidence supporting the target'
 scripts/kb decide PROPOSAL_ID accept --reviewer 'user approval in this session'
 scripts/kb decide PROPOSAL_ID reject --reviewer 'user decision in this session'
-scripts/kb export
+scripts/kb export /path/mymem-backup.zip
+scripts/kb import /path/mymem-backup.zip
+scripts/kb --kb /chosen/restore/path import /path/mymem-backup.zip
 scripts/kb serve --port 8765
 ```
 
@@ -54,3 +56,47 @@ namespace KBs require migration before other commands.
 Back up `.ontfs.ttl` and `notes/` together. ONTFS uses `.ontfs.ttl.lock` during
 writes. No secondary index is required. The JSON config only remembers the path.
 Never place a private KB inside a plugin bundle or commit its data by accident.
+
+## Portable ZIP archives
+
+`export ARCHIVE.zip` exports the complete KB, including all current Markdown bytes,
+RDF metadata, unrelated triples, accepted edges, vocabulary and all proposal/review
+history. It writes a version-1 `manifest.json` with file sizes and SHA-256 hashes,
+`.ontfs.ttl` and valid `notes/*.md` (including orphan notes). No-argument JSON export
+has been removed. An existing ZIP is never overwritten. Export outside the KB.
+Config, locks, historical backups and runtime code are not restoration inputs.
+Only schema-3 KBs are supported; run authorized migration first for older schemas.
+
+`import ARCHIVE.zip` returns a JSON preview containing `incoming`, `existing`,
+`duplicateCandidates`, `conflicts`, `reviewToken` and a `review` template. Full
+content and provenance are provided so an agent can review semantic duplication
+beyond lexical candidates. No data is written by preview. ZIP paths/inventory,
+hashes, schema and referenced UTF-8 files are validated before apply. Limits:
+10,000 entries, 64 MiB per member, 256 MiB total expanded and 256 MiB ZIP bytes.
+
+After semantic review, showing duplicates to the user and receiving approval,
+save a review file based on the template, for example:
+
+```json
+{
+  "reviewToken": "TOKEN_FROM_PREVIEW",
+  "reviewer": "actual user approval in this session",
+  "semanticDuplicates": [
+    {"incoming": "INCOMING_ID", "existing": "EXISTING_ID", "reason": "Same claim expressed in different words"}
+  ],
+  "semanticReviewCompleted": true,
+  "decision": "keep-separate",
+  "userApproved": true
+}
+```
+
+Use `semanticDuplicates: []` only after completing the review and finding none.
+Apply with `scripts/kb import ARCHIVE.zip --apply --review /tmp/review.json`.
+Existing-ID or note conflicts fail rather than overwrite; accepted duplicate
+captures retain distinct IDs and provenance. No automatic semantic detector or
+node coalescing is claimed. The review is a cooperative agent/user record, not
+proof of reviewer identity or review completeness. Changed target data, target
+path or archive bytes invalidate approval. Repeat import adds no triples.
+`--kb /new/path` restores a new KB without changing the shared configuration;
+`init /new/path` can select it later. Note publication precedes the atomic graph
+commit; failed writes may leave orphan notes. Retry from a fresh preview/review.

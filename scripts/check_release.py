@@ -23,7 +23,7 @@ def main():
         print(f'Pinned ONTFS snapshot: {len(actual)} files verified')
     elif a.mode == 'review':
         review = json.loads((ROOT / 'docs/review.json').read_text())
-        if set(review['requirementsReviewed']) != {f'R{i}' for i in range(1,11)} or not review['limitations']:
+        if set(review['requirementsReviewed']) != {f'R{i}' for i in range(1,12)} or not review['limitations']:
             p.exit(1, 'Review receipt is incomplete\n')
         print('Recorded review: ' + review['reviewer'] + '. This checks receipt structure only.')
     else:

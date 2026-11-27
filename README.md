@@ -9,7 +9,8 @@ other agents share Markdown notes and an ONTFS RDF metadata graph.
 Invoke the skill as `$mymem` and describe what you want to save, recall or explore.
 It can capture selected discussions, files and fetched sources; search notes with
 source references; suggest connections; propose new types and relations for your
-approval; export the graph; and open a local read-only graph viewer.
+approval; export and import complete ZIP archives with duplicate review; and open
+a local read-only graph viewer.
 
 The skill uses the following CLI commands. Run them from this checkout or use the
 installed skill's absolute `scripts/kb` path.
@@ -25,13 +26,21 @@ scripts/kb propose-link SOURCE_ID supports TARGET_ID --reason 'Evidence connecti
 scripts/kb propose-vocabulary type experiment --description 'Experimental observations' --parent note
 scripts/kb proposals
 scripts/kb decide PROPOSAL_ID accept --reviewer 'user approval in this session'
-scripts/kb export
+scripts/kb export /path/mymem-backup.zip
+scripts/kb --kb /path/destination import /path/mymem-backup.zip
+# After reviewing duplicates and approving the import:
+scripts/kb --kb /path/destination import /path/mymem-backup.zip --apply --review /path/review.json
 scripts/kb serve --port 8765
 scripts/kb migrate
 ```
 
 Recall uses deterministic lexical search and exact type/relation filters. Link
 suggestions and vocabulary additions remain pending until explicitly approved.
+ZIP exports contain the full RDF graph, Markdown notes and a checksum manifest.
+Import previews show content for semantic duplicate review before approval;
+approved imports preserve distinct note IDs and provenance. The skill guides
+review and prepares the required review file.
+
 The viewer runs at `http://127.0.0.1:8765`. See the [skill instructions](skills/mymem/SKILL.md)
 and [command reference](skills/mymem/references/commands.md) for full usage.
 

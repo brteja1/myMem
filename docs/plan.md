@@ -69,3 +69,40 @@ R8/O3: keep README to summary, capabilities and skill commands, ontology and ONT
 dependency. Existing skill and command references retain detailed usage. Follow
 spec-driven-development verification maintenance; refresh affected O1-O3 checks.
 No runtime, requirement or mathematical mapping changes.
+
+## Portable archive and reviewed import (2026-11-27)
+
+Plan reviewed before coding by implementing agent; user requests ZIP restoration
+and semantic duplicate visibility. R11/O1/O3; R2/R5/R6/R8 compatibility.
+1. Add mykb/archive.py: validated manifest/graph/Markdown snapshots, portable ZIP
+   publication and import preview. Keep internal store.export projection for web callers; CLI export becomes ZIP-only per user clarification.
+2. Add CLI ZIP destination and import preview/apply with review file. Bind review
+   token to archive bytes, target path, graph and all note bytes. Preflight every
+   conflict under ONTFS lock, publish missing notes before graph; reuse identical
+   files/subjects, refuse different subject definitions, preserve unrelated data.
+3. Update mymem workflow: compare complete content for semantic duplication,
+   present findings/reasons to user and record approval; keep duplicate IDs distinct
+   if approved. No embeddings or automatic semantic-equivalence claim.
+4. Add roundtrip, merge/review, stale-review, collision, corrupt/unsafe archive,
+   retry and standalone CLI regressions; map R11 to existing finite RDFGraph
+   mapping (triple preservation/union) and O1 behavior, O3 packaging.
+5. Same-agent conformance/reverse-traceability review, impact, all affected checks
+   through assurance runner, then check admission. Steps 2/3 follow 1, 4 follows
+   1/2; 5 follows final artifact edits. Source/pin of ONTFS unchanged.
+
+No new mathematical result is needed: archive integrity and semantic-review
+obligations are software contracts, not catalog theorems. The existing RDFGraph
+mapping covers exact triple identity and membership; lexical cues retain the
+RankedRetrieval mapping and do not establish semantic equivalence.
+
+R11 RDFGraph operation mapping: `RDFGraph-insert`/`RDFGraph-contains` map to
+rdflib add and independent source triple preservation; `RDFGraph-isomorphic`
+maps to rdflib.compare.isomorphic on roundtrips and rooted shared resource
+definitions. Scoped archive blank nodes prevent cross-graph aliasing. Exact
+IRIs/literals stay fixed; tests are finite evidence and do not prove rdflib.
+Reverse mapping: mykb/archive.py implements R11; tests/test_archive.py verifies
+R11 and compatibility; CLI/skill/commands expose the reviewed workflow.
+
+R8/R11 README delivery: retain the concise overview and show ZIP preview for an
+explicit destination plus reviewed apply. Use spec-driven-development verification
+maintenance, refresh affected O1-O3 checks, then commit and push the archive work.

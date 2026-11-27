@@ -1,5 +1,24 @@
 # Verification and delivery boundary
 
+## Portable ZIP archives (2026-11-27)
+
+R11/O1/O3: CLI ZIP export replaces JSON export; internal viewer projection stays.
+Seven new archive tests extend behavior coverage to 23 scenarios: independent
+source graph/byte roundtrip, accepted/rejected/pending history, blank-node
+isomorphism and repeat imports; existing-KB exact/paraphrase review; stale
+graph/note/archive/path and lock-race reviews; conflict refusal; unsafe/corrupt
+ZIPs, missing referenced notes and bounds; graph failure/retry; portable installed
+launcher and unchanged config. No external shared installation or personal KB
+was modified for this feature. A temporary standalone installation is tested.
+
+Checks are rerun through the assurance runner after final edits. Current
+success or blockers are determined by fresh receipts and `assurance.py check
+ledger.json`. The sandbox initially skipped the loopback test; the required
+behavior runner is rerun with socket access. Same-agent review is recorded in
+review.json; agent semantic review is a cooperative workflow, not a proven
+semantic duplicate detector or identity-authenticated approval mechanism.
+
+
 ## Namespace upgrade, 2026-11-27
 
 Schema 3 uses urn:mymem:. Explicit migrate converts legacy URI terms and proposal
@@ -109,3 +128,8 @@ README simplified to the requested summary, capabilities and commands, ontology
 and ONTFS dependency. Command examples reviewed against the command reference.
 The tracked README and review change invalidates O1-O3 evidence conservatively;
 all ten declared checks must pass through the runner before delivery.
+
+README archive usage now includes explicit-destination preview and approved
+apply with a review file. This documentation delivery uses the existing
+spec-driven-development maintenance workflow; O1-O3 receipts are refreshed
+after final edits before commit and push.

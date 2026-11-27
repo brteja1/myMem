@@ -1,7 +1,7 @@
 {
   "reviewer": "implementing agent; same-agent review",
-  "date": "2026-11-25",
-  "scope": "R1-R10 contract, source, reverse traceability and finite checks",
+  "date": "2026-11-27",
+  "scope": "R1-R11 contract, source, reverse traceability and finite checks",
   "requirementsReviewed": [
     "R1",
     "R2",
@@ -12,7 +12,8 @@
     "R7",
     "R8",
     "R9",
-    "R10"
+    "R10",
+    "R11"
   ],
   "fixedFindings": [
     "Vocabulary enumeration initially included relation proposals, causing search failure; now restricted to Vocabulary resources and covered by new-relation lifecycle test.",
@@ -99,6 +100,25 @@
     ],
     "limitations": [
       "Documentation review; existing executable checks cover packaging and runtime."
+    ]
+  },
+  "archiveReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R11/O1/O3 with R2/R5/R6/R8 compatibility",
+    "findings": [
+      "CLI export is ZIP-only; viewer internal JSON projection remains available. Full RDF graph and exact Markdown bytes, including orphan valid notes, are archived with bounded paths and checksum manifest.",
+      "Import validates before target mutation, compares shared resource definitions including blank structures, refuses overwrite, binds review to archive/path/graph/notes and rechecks under ONTFS lock.",
+      "Semantic candidates are lexical hints only. Skill requires full incoming/existing comparison and user-visible reasons followed by approval; applied imports keep IDs distinct and record review.",
+      "Retry supports orphan note files after graph publication failure; repeat import leaves graph and note bytes unchanged. Installed launcher tested from temporary installation outside checkout without changing config.",
+      "Review checker now includes R11; new artifact IDs A43/A44 preserve retired A36-A42. Existing ONTFS source/pin unchanged.",
+      "README shows ZIP contents, explicit-destination preview and reviewed apply; concise overview retained and examples match CLI options."
+    ],
+    "limitations": [
+      "Finite regression tests and same-agent review; no independent reviewer, formal refinement or security certification.",
+      "Semantic completeness and user approval declarations rely on a cooperating agent/user; review JSON and hashes do not authenticate identity or prove understanding.",
+      "Shared identifier metadata/history divergence fails closed and requires manual resolution; import does not reconcile divergent histories.",
+      "Atomic graph publication can leave orphan note files if interrupted. Filesystem access is trusted; locks coordinate application writers, not unsynchronized manual edits."
     ]
   }
 }

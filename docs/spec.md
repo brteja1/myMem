@@ -44,6 +44,28 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
 - R10: Test persistence, proposal lifecycle, filtering/ranking, vocabulary growth,
   invalid operations and HTTP behavior. Preserve unrelated ONTFS triples.
 
+- R11: `export ARCHIVE.zip` creates a portable version-1 ZIP containing the full
+  schema-3 RDF graph (including unrelated triples, vocabulary and all review
+  history), all valid `notes/*.md` files and a size/SHA-256 manifest. Current
+  Markdown bytes are preserved, including manual edits; original capture checksums
+  remain historical. CLI export is ZIP-only; the viewer retains its internal JSON projection.
+  `import ARCHIVE.zip` previews without changing KB data or configuration, even
+  for a new explicit destination. Validate inventory, paths, limits, hashes,
+  schema and referenced UTF-8 notes before import. Reject corrupt archives,
+  symbolic links and conflicting identifiers/files rather than overwrite.
+  Apply requires a review JSON tied to the archive and destination snapshot,
+  a reviewer, recorded semantic duplicate findings and user approval. Preview
+  exposes complete incoming/existing capture content, exact-content/lexical
+  candidates and conflicts. Agents compare meaning beyond candidates and show
+  semantic duplicates with reasons to the user before approval. This is an
+  agent-assisted review, not an automated semantic guarantee. Approved merge
+  retains distinct IDs and provenance; no automatic deduplication or coalescing.
+  Stale reviews fail under the destination write lock. Repeat import is
+  idempotent. New destinations restore without reseeding vocabulary; imports
+  retain a review event. Configuration, locks, backups and application code are
+  machine-specific or redundant and are excluded. Archive limits: 10,000 entries,
+  64 MiB per member, 256 MiB total expanded data and 256 MiB ZIP bytes.
+
 ## Boundaries and architecture
 
 Python 3.10+, rdflib 7+, pinned ONTFS. One RDF metadata file and a `notes/`
