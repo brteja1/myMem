@@ -53,3 +53,12 @@ No storage migration, data recapture or ONTFS source change is required.
 Existing RDFGraph mapping covers term conversion as finite triple reconstruction;
 no semantic inference or new mathematics is claimed. Injectivity is checked by
 rejecting destinations already present. Existing ONTFS source/pin remain unchanged.
+
+## Local reasoning notes (2026-11-27)
+
+R8/O1-O3: retain reasoning notes locally, ignore and untrack their directory,
+remove their ledger dependencies and make local index consultation conditional.
+Retire artifact IDs A36-A42 without renumbering remaining artifacts or requirements.
+Use spec-driven-development and its verification maintenance workflow: impact,
+rerun affected checks, then check admission before committing and pushing.
+No runtime or mathematical mapping changes.

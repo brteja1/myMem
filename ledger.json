@@ -178,41 +178,6 @@
       "id": "A35",
       "path": "tests/browser_check.py",
       "role": "checker"
-    },
-    {
-      "id": "A36",
-      "path": "mathematical-abstractions-formal-reasoning/PROJECT_MEMORY.md",
-      "role": "specification"
-    },
-    {
-      "id": "A37",
-      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/README.md",
-      "role": "specification"
-    },
-    {
-      "id": "A38",
-      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/catalog-lookup-log.md",
-      "role": "specification"
-    },
-    {
-      "id": "A39",
-      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/consistency.md",
-      "role": "specification"
-    },
-    {
-      "id": "A40",
-      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/decisions.md",
-      "role": "specification"
-    },
-    {
-      "id": "A41",
-      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/derivations.md",
-      "role": "specification"
-    },
-    {
-      "id": "A42",
-      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/tests.md",
-      "role": "specification"
     }
   ],
   "requirements": [
@@ -385,14 +350,7 @@
         "A32",
         "A33",
         "A34",
-        "A35",
-        "A36",
-        "A37",
-        "A38",
-        "A39",
-        "A40",
-        "A41",
-        "A42"
+        "A35"
       ],
       "dependsOn": [],
       "assumptions": [
@@ -496,14 +454,7 @@
         "A32",
         "A33",
         "A34",
-        "A35",
-        "A36",
-        "A37",
-        "A38",
-        "A39",
-        "A40",
-        "A41",
-        "A42"
+        "A35"
       ],
       "dependsOn": [
         "O1"
@@ -610,14 +561,7 @@
         "A32",
         "A33",
         "A34",
-        "A35",
-        "A36",
-        "A37",
-        "A38",
-        "A39",
-        "A40",
-        "A41",
-        "A42"
+        "A35"
       ],
       "dependsOn": [
         "O1"

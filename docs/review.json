@@ -73,5 +73,19 @@
       "Finite tests and same-agent review; no universal proof.",
       "Graph backup plus unchanged notes permits restoration; external bookmarks require updated IDs."
     ]
+  },
+  "localNotesReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R8/O1-O3 release inputs; user-requested local-only reasoning folder",
+    "findings": [
+      "Ignore and untrack the reasoning directory while retaining local files.",
+      "Retire A36-A42 and remove obligation dependencies so fresh clones do not require ignored files.",
+      "Keep stable requirements, obligations and remaining artifact IDs; runtime and mathematical mappings unchanged."
+    ],
+    "limitations": [
+      "Removal applies to the current tree; earlier Git history still contains these files.",
+      "Same-agent review; no independent proof."
+    ]
   }
 }

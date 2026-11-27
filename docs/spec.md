@@ -36,6 +36,8 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
   SKILL.md, agent adapters, CLI, installation and usage docs. Preserve existing
   config paths and capture data when renaming the skill; the authorized schema-3 upgrade changes identifier prefixes as specified below.
   Agent discovery differs; portable operation is explicit instruction plus CLI.
+  Local reasoning notes are excluded from Git and are not release prerequisites;
+  tracked specifications, plans, review records and ledger remain authoritative.
 - R9: Pin ONTFS as a Git submodule. Where parent Git metadata is read-only,
   deliver .gitmodules, a revision lock and an idempotent setup command; report
   absent gitlink honestly. Tests use the exact pinned source, with the parent gitlink and child checkout checked.

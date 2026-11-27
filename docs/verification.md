@@ -24,7 +24,7 @@ installation is renamed to ~/.agents/skills/mymem. Current assurance status is
 reported by `assurance.py check ledger.json`. The installed launcher recalls the
 existing capture from /tmp, and config/KB file hashes are unchanged. Both source
 and installed SKILL.md pass the skill validator. Historical sections below describe
-their original revisions. Reasoning index: ../mathematical-abstractions-formal-reasoning/mymem-rename/README.md.
+their original revisions. Reasoning notes are now local-only and excluded from the release ledger.
 
 
 ## Markdown storage update, 2026-11-25
@@ -94,3 +94,11 @@ have fresh successful evidence, including real HTTP, browser and parent gitlink.
 To refresh after changes, run assurance.py impact, rerun affected checks through
 assurance.py run, then assurance.py check. The catalog path is a development
 dependency, not a runtime plugin dependency. Evidence is local and unauthenticated.
+
+## Local reasoning notes (2026-11-27)
+
+User requested removal of the reasoning directory from Git tracking. Local files
+remain ignored. Artifact IDs A36-A42 are retired; R1-R10 and O1-O3 remain stable.
+Fresh clones use tracked spec, plan, review and ledger without local notes.
+This changes release inputs, so all ten declared checks require fresh runner
+evidence; current admission is reported by assurance.py check ledger.json.

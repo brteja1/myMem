@@ -20,6 +20,7 @@ Run `python3 -m unittest discover -s tests -v` and `node --check web/app.js`.
 Keep ONTFS source unchanged; use the pinned submodule. Do not store research data
 in this plugin checkout unless the user explicitly chooses that location.
 
-Before modifications, read `mathematical-abstractions-formal-reasoning/PROJECT_MEMORY.md`
-and the affected task index. Record relevant skill selection and follow its workflow;
-reassess impact on the indexed arguments, mappings and evidence.
+Local reasoning notes in `mathematical-abstractions-formal-reasoning/` are ignored
+and are not required by a fresh clone. When present, read PROJECT_MEMORY.md and
+the affected task index before modifications and reassess indexed evidence.
+Record relevant skill selection and verification in the tracked docs and ledger.
