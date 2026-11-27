@@ -56,6 +56,6 @@ def make_server(path, port=8765):
 
 def serve(path, port=8765):
     with make_server(path, port) as server:
-        print(f'Research KB: http://127.0.0.1:{server.server_port}', flush=True)
+        print(f'myMem: http://127.0.0.1:{server.server_port}', flush=True)
         try: server.serve_forever()
         except KeyboardInterrupt: pass

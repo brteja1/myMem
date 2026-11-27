@@ -9,7 +9,7 @@ from ontfs.storage import atomic_write
 
 
 def parser():
-    p = argparse.ArgumentParser(description='Research KB: portable ONTFS-backed agent memory')
+    p = argparse.ArgumentParser(description='myMem: portable ONTFS-backed agent memory')
     p.add_argument('--kb', help='Override the configured KB directory')
     p.add_argument('--config', default=os.environ.get('MYKB_CONFIG', str(Path.home() / '.config/mykb/config.json')))
     sub = p.add_subparsers(dest='command', required=True)
@@ -26,7 +26,7 @@ def parser():
     s = sub.add_parser('proposals'); s.add_argument('--status', default='pending', choices=['pending', 'accepted', 'rejected', ''])
     s = sub.add_parser('decide'); s.add_argument('id'); s.add_argument('decision', choices=['accept', 'reject']); s.add_argument('--reviewer', required=True)
     sub.add_parser('export')
-    sub.add_parser('migrate', help='Move legacy RDF capture bodies into Markdown files')
+    sub.add_parser('migrate', help='Upgrade legacy namespaces and RDF bodies to the current schema')
     s = sub.add_parser('serve'); s.add_argument('--port', type=int, default=8765)
     return p
 
@@ -47,7 +47,7 @@ def main(argv=None):
                 if not config.is_file():
                     raise ValueError('First run: ask the user for a KB location, then run scripts/kb init PATH')
                 path = json.loads(config.read_text())['kb']
-            store = Store(path)
+            store = Store(path, allow_legacy=a.command == 'migrate')
             if a.command == 'capture':
                 content = Path(a.file).read_text(encoding='utf-8') if a.file else sys.stdin.read()
                 result = store.capture(a.title, content, a.source, a.type, a.locator)

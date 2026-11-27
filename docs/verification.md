@@ -1,5 +1,32 @@
 # Verification and delivery boundary
 
+## Namespace upgrade, 2026-11-27
+
+Schema 3 uses urn:mymem:. Explicit migrate converts legacy URI terms and proposal
+references with a unique graph backup, unchanged Markdown bytes and retry support.
+Sixteen behavior tests include namespace preservation, collision/future-version
+rejection and backup failure. Current successful/blocked status is determined by
+ledger.json and fresh .assurance receipts, not historical results below. Installed
+runtime and configured KB verification was performed separately from fixture tests:
+`~/.agents/skills/mymem` was refreshed; `/linuxdev/ai_research/localkb` upgraded
+40 URI terms and retained its single capture. Export comparison allowed only
+identifier prefix changes; note hashes and config bytes were unchanged. Repeated
+migration renamed zero terms. Original graph backup:
+`/linuxdev/ai_research/localkb/.ontfs.ttl.pre-mymem-741fb41cf2c4487a9b8eb00ca3a8bdcb.bak`.
+Installed recall returns `urn:mymem:node/08dc8022-9bd1-468d-a7a6-83cc0b8299f0`.
+Existing ONTFS source and dependency pin are preserved. Same-agent review only.
+
+## myMem rename, 2026-11-27 (historical)
+
+The display name is myMem; skill directory/frontmatter and plugin IDs use mymem.
+Existing Python module/config paths and RDF identifiers are retained. The shared
+installation is renamed to ~/.agents/skills/mymem. Current assurance status is
+reported by `assurance.py check ledger.json`. The installed launcher recalls the
+existing capture from /tmp, and config/KB file hashes are unchanged. Both source
+and installed SKILL.md pass the skill validator. Historical sections below describe
+their original revisions. Reasoning index: ../mathematical-abstractions-formal-reasoning/mymem-rename/README.md.
+
+
 ## Markdown storage update, 2026-11-25
 
 Capture bodies now live in individual `notes/*.md` files; ONTFS stores relative

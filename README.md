@@ -1,4 +1,4 @@
-# Research KB
+# myMem
 
 A portable AI skill plugin for capturing research, recalling it with provenance,
 and exploring an evolving knowledge graph. All agents share Markdown capture
@@ -13,7 +13,7 @@ Python 3.10+ and rdflib 7 are required. From this directory:
 ```sh
 python3 -m venv .venv
 .venv/bin/pip install -r requirements.txt
-.venv/bin/python scripts/kb init /your/chosen/research-kb
+.venv/bin/python scripts/kb init /your/chosen/mymem
 .venv/bin/python scripts/kb capture --title 'Graph storage' --source /path/note.md --type concept --file /path/note.md
 .venv/bin/python scripts/kb recall 'graph storage'
 .venv/bin/python scripts/kb serve
@@ -32,7 +32,7 @@ Migration preserves IDs, links and review history and is safe to repeat.
 
 ## Use with agents
 
-The canonical [research-kb skill](skills/research-kb/SKILL.md) follows the portable
+The canonical [myMem skill](skills/mymem/SKILL.md) follows the portable
 SKILL.md format. It handles selected session excerpts, files and sources fetched
 with the host agent's tools. No agent account, API key or model SDK is required.
 
@@ -64,7 +64,7 @@ An unknown type creates a proposal and temporarily classifies the capture as a
 note. Approving it adds the new type and reclassifies that node. New types and
 relations can have definitions and parents; old data remains valid. Accepted
 edges, pending proposals and historical decisions remain distinguishable.
-See [commands](skills/research-kb/references/commands.md) for approval and extension.
+See [commands](skills/mymem/references/commands.md) for approval and extension.
 
 ## ONTFS dependency
 
@@ -98,3 +98,12 @@ Recall is deterministic lexical search, with exact type and incident-relation
 filters. It does not provide semantic embeddings or inferred hierarchy search.
 The viewer is read-only and loopback-only. The current implementation loads the
 RDF graph in memory and is intended for personal research collections.
+
+The display name is **myMem**; invoke the skill as `$mymem`. The earlier
+`research-kb` skill has been renamed. Existing `~/.config/mykb/config.json`,
+`MYKB_CONFIG` and KB contents remain shared. Schema 3 uses `urn:mymem:` identifiers.
+Run `scripts/kb migrate` explicitly on an older KB to upgrade `urn:research-kb:`
+terms and proposal references. It creates a `.ontfs.ttl.pre-mymem-*.bak` backup,
+preserves UUID suffixes and Markdown files, and is safe to repeat. Update old IDs
+in external bookmarks/scripts. New commands reject legacy namespaces with migration
+instructions; unknown schemas and mixed identifier collisions fail explicitly.

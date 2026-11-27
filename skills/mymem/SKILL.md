@@ -1,9 +1,9 @@
 ---
-name: research-kb
+name: mymem
 description: Capture selected session context or source material into a personal research knowledge base, recall prior knowledge with provenance, review evolving types and relations, and explore its ONTFS graph. Use when the user asks to save research, remember a finding, connect notes, or search their KB.
 ---
 
-# Research KB
+# myMem
 
 Use this skill's `scripts/kb` executable (absolute path relative to this SKILL.md).
 It works with any agent that can read files and run Python commands; no agent SDK
@@ -69,9 +69,13 @@ The read-only graph has text, type and relation filters plus node provenance and
 pending proposals. Details read the Markdown files and provide an Open Markdown
 source link. Use CLI decisions in the agent session to evolve the graph.
 
-## Existing RDF-only KBs
+## Existing KBs and schema upgrades
 
-Run `scripts/kb migrate` once to move legacy capture bodies to Markdown files.
-This preserves capture IDs, metadata, relationships and proposal history. New
-captures require migration first for a legacy KB. Repeating migration is safe.
+Schema 3 uses `urn:mymem:`. If recall reports a legacy namespace, explain the
+identifier-prefix change and run `scripts/kb migrate` when the user authorizes
+upgrading that KB. Do not initialize over it. Migration creates a unique graph
+backup, rewrites URI terms and proposal reference literals, and preserves Markdown
+files, source text, metadata and review history. UUID suffixes remain unchanged;
+old external IDs need updating. Legacy RDF bodies also move into Markdown files.
+Repeated migration is safe. Unsupported versions and namespace collisions fail.
 Back up both `.ontfs.ttl` and `notes/` together. All agents share this layout.

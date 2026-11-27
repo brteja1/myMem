@@ -1,1 +1,6 @@
-{"name":"research-kb","version":"0.1.0","description":"ONTFS-backed research capture, recall and knowledge graph","contextFileName":"GEMINI.md"}
+{
+  "name": "mymem",
+  "version": "0.1.0",
+  "description": "myMem: portable research capture, recall and evolving knowledge graph",
+  "contextFileName": "GEMINI.md"
+}

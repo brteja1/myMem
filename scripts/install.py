@@ -9,13 +9,13 @@ ROOT = Path(__file__).resolve().parents[1]
 
 
 def install(destination, update=False):
-    target = Path(destination).expanduser().resolve() / 'research-kb'
+    target = Path(destination).expanduser().resolve() / 'mymem'
     if target.exists() and not update:
         raise ValueError('Destination exists; choose a fresh destination: ' + str(target))
     if target.exists() and not (target / 'runtime/mykb/store.py').is_file():
         raise ValueError('Refusing to update an unrecognized skill installation: ' + str(target))
     target.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copytree(ROOT / 'skills/research-kb', target, dirs_exist_ok=update)
+    shutil.copytree(ROOT / 'skills/mymem', target, dirs_exist_ok=update)
     runtime = target / 'runtime'
     runtime.mkdir(exist_ok=update)
     for name in ('mykb', 'web', 'scripts'):

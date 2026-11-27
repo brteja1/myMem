@@ -1,4 +1,4 @@
-# Research KB contract v1
+# myMem contract v1
 
 User scope: a portable research knowledge skill for Codex, Claude Code, Gemini CLI
 and agents able to execute a local command. Markdown files are canonical capture
@@ -11,7 +11,7 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
 - R2: Capture UTF-8 text from stdin or a file, title, source locator and optional
   excerpt locator. Preserve exact text in a separate UTF-8 Markdown file per
   capture; keep a relative file reference, UTC date, original checksum and source
-  in the RDF graph. Migrate legacy RDF bodies without changing IDs or links.
+  in the RDF graph. Migrate legacy RDF bodies preserving IDs and links except for the explicit namespace upgrade below.
   Agents extract requested session excerpts and fetch/convert other sources with
   their own available tools; the CLI does not claim access to agent history.
 - R3: Recall uses deterministic lexical ranking, stable identifier tie breaks,
@@ -32,7 +32,9 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
 - R7: A loopback-only read-only viewer displays nodes/edges, text/type/relation
   filters, Markdown-backed details, a Markdown source link, provenance and
   proposals. No external assets or remote upload. Source content remains inert.
-- R8: Ship portable SKILL.md, agent adapters, CLI, installation and usage docs.
+- R8: Ship the myMem skill as `skills/mymem` with name `mymem`, portable
+  SKILL.md, agent adapters, CLI, installation and usage docs. Preserve existing
+  config paths and capture data when renaming the skill; the authorized schema-3 upgrade changes identifier prefixes as specified below.
   Agent discovery differs; portable operation is explicit instruction plus CLI.
 - R9: Pin ONTFS as a Git submodule. Where parent Git metadata is read-only,
   deliver .gitmodules, a revision lock and an idempotent setup command; report
@@ -46,8 +48,20 @@ Python 3.10+, rdflib 7+, pinned ONTFS. One RDF metadata file and a `notes/`
 directory per chosen KB. ONTFS transactions serialize writes; content files are
 atomically published before the graph references them. Failed publication leaves
 the persisted graph unchanged; interruption may leave unreferenced content files.
-Migration preflights conflicting files and is retryable. Schema 1 remains readable;
-schema 2 captures have file references instead of RDF bodies. Configuration contains
+Migration preflights conflicting files and is retryable. Schema 3 uses urn:mymem:.
+R2/R6/R8 namespace upgrade: explicit `migrate` converts urn:research-kb: URI terms
+in all triple positions and the subject/target/node proposal reference literals,
+preserving suffixes, links, provenance and review history. Other literal text and
+existing Markdown filenames/bytes remain unchanged. Existing filenames are opaque
+references; only newly created files use hashes of new IDs. Old external IDs must
+be updated by callers. Legacy namespace commands fail with migration guidance;
+init never silently reseeds a legacy graph. Unknown schema versions and URI
+collisions fail. Before changing a persisted old schema, migration publishes a
+unique graph backup; backup/publication failure leaves the persisted graph intact.
+Retry reloads under the ONTFS lock. Schema version changes only with the atomic
+graph commit; a successful repeat reports no renamed terms or new backup.
+Schemas 1/2 with current namespace remain readable for body migration; legacy
+namespace schemas 1/2 are opened only for explicit migration. Configuration contains
 only the KB location. Each command reads a fresh graph and current Markdown files.
 Manual edits appear in recall/export/browser refresh; original checksums stay
 unchanged. Missing files fail explicitly. Back up the graph and content together.

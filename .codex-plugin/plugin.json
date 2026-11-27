@@ -1,1 +1,6 @@
-{"name":"research-kb","version":"0.1.0","description":"Portable ONTFS-backed research capture, recall and evolving knowledge graph","skills":"./skills/"}
+{
+  "name": "mymem",
+  "version": "0.1.0",
+  "description": "myMem: portable research capture, recall and evolving knowledge graph",
+  "skills": "./skills/"
+}

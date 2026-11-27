@@ -121,6 +121,77 @@ class KBTests(unittest.TestCase):
         self.assertEqual(list(reopened.g.triples((None, KB.content, None))), [])
         self.assertEqual(reopened.migrate()['migrated'], 0)
 
+    def test_namespace_upgrade_preserves_content_edges_and_review(self):
+        """R2/R5/R6/R8: explicit schema-3 upgrade rewrites terms and endpoints only."""
+        from mykb.store import LEGACY_KB
+        a = self.capture(body='Literal urn:research-kb: text must survive.')['node']
+        b = self.capture('Second capture')['node']
+        accepted = self.s.propose_link(a['id'], 'supports', b['id'], 'Evidence')
+        self.s.decide(accepted, True, 'test user')
+        self.s.propose_vocab('type', 'experiment', 'An experiment', '', a['id'])
+        before = {n['id']: n for n in self.s.search('')}
+        history = self.s.proposals('')
+        edges = self.s.edges()
+        unrelated = (URIRef('urn:external:s'), URIRef('urn:external:p'), Literal('urn:research-kb:untouched'))
+        def old(t):
+            if isinstance(t, URIRef) and str(t).startswith(str(KB)):
+                return URIRef(str(LEGACY_KB) + str(t)[len(str(KB)):])
+            return t
+        with self.s.db.transaction():
+            triples = list(self.s.g)
+            self.s.g.remove((None, None, None))
+            for subject, predicate, obj in triples:
+                if predicate in {KB.subject, KB.target, KB.node} and isinstance(obj, Literal):
+                    obj = Literal(str(obj).replace(str(KB), str(LEGACY_KB), 1))
+                self.s.g.add((old(subject), old(predicate), old(obj)))
+            self.s.g.set((LEGACY_KB.schema, LEGACY_KB.version, Literal('2')))
+            self.s.g.add(unrelated)
+            self.s.db.is_dirty = True
+        graph_before = (self.path / '.ontfs.ttl').read_bytes()
+        files_before = {p.name: p.read_bytes() for p in (self.path / 'notes').iterdir()}
+        with self.assertRaisesRegex(ValueError, 'migrate'):
+            Store(self.path)
+        with self.assertRaisesRegex(ValueError, 'migrate'):
+            Store.initialize(self.path)
+        legacy = Store(self.path, allow_legacy=True)
+        with patch('mykb.store.atomic_write', side_effect=OSError('backup failed')):
+            with self.assertRaisesRegex(OSError, 'backup failed'):
+                legacy.migrate()
+        self.assertEqual((self.path / '.ontfs.ttl').read_bytes(), graph_before)
+        result = legacy.migrate()
+        self.assertEqual(result['schemaVersion'], 3)
+        self.assertGreater(result['renamedTerms'], 0)
+        self.assertEqual((self.path / result['backup']).read_bytes(), graph_before)
+        upgraded = Store(self.path)
+        self.assertEqual({n['id']: n for n in upgraded.search('')}, before)
+        self.assertEqual(upgraded.edges(), edges)
+        self.assertEqual(upgraded.proposals(''), history)
+        self.assertIn(unrelated, upgraded.g)
+        self.assertFalse(any(isinstance(t, URIRef) and str(t).startswith(str(LEGACY_KB))
+                             for triple in upgraded.g for t in triple))
+        self.assertEqual({p.name: p.read_bytes() for p in (self.path / 'notes').iterdir()}, files_before)
+        self.assertIsNone(upgraded.migrate()['backup'])
+        proposal = next(p for p in upgraded.proposals() if p['kind'] == 'type')
+        upgraded.decide(proposal['id'], True, 'test user')
+        self.assertEqual(upgraded.get(a['id'])['type'], 'experiment')
+
+    def test_namespace_upgrade_rejects_collisions_and_future_versions(self):
+        """R6/R10: mixed identifiers or unknown schemas cannot silently merge data."""
+        from mykb.store import LEGACY_KB
+        with self.s.db.transaction():
+            self.s.g.add((LEGACY_KB.schema, LEGACY_KB.version, Literal('2')))
+            self.s.db.is_dirty = True
+        before = (self.path / '.ontfs.ttl').read_bytes()
+        with self.assertRaisesRegex(ValueError, 'collision'):
+            Store(self.path, allow_legacy=True).migrate()
+        self.assertEqual((self.path / '.ontfs.ttl').read_bytes(), before)
+        with self.s.db.transaction():
+            self.s.g.remove((LEGACY_KB.schema, None, None))
+            self.s.g.set((KB.schema, KB.version, Literal('999')))
+            self.s.db.is_dirty = True
+        with self.assertRaisesRegex(ValueError, 'unsupported'):
+            Store(self.path)
+
     def test_markdown_paths_reject_traversal_and_symlinks(self):
         """R2/R7: graph references cannot read files outside the capture directory."""
         node = self.capture()['node']
@@ -295,7 +366,7 @@ class KBTests(unittest.TestCase):
         """R8: self-contained copy and launcher work from another directory."""
         destination = Path(self.tmp.name) / 'agent-skills'
         subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), '--destination', str(destination)], check=True, capture_output=True)
-        launcher = destination / 'research-kb/scripts/kb'
+        launcher = destination / 'mymem/scripts/kb'
         p = subprocess.run([sys.executable, str(launcher), '--kb', str(self.path), 'recall'], cwd=self.tmp.name, check=True, capture_output=True, text=True)
         self.assertEqual(json.loads(p.stdout), [])
         p = subprocess.run([sys.executable, str(ROOT / 'scripts/install.py'), '--destination', str(destination)], capture_output=True)

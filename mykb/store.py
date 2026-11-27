@@ -12,7 +12,9 @@ from ontfs.storage import atomic_write
 from rdflib import Literal, Namespace, URIRef
 from rdflib.namespace import RDF, RDFS, XSD
 
-KB = Namespace('urn:research-kb:')
+KB = Namespace('urn:mymem:')
+LEGACY_KB = Namespace('urn:research-kb:')
+SCHEMA_VERSION = '3'
 SEED_TYPES = {
     'concept': 'An idea or definition.',
     'best-practice': 'Recommended practice with context and limitations.',
@@ -55,12 +57,18 @@ def tokens(text):
 
 
 class Store:
-    def __init__(self, path):
+    def __init__(self, path, allow_legacy=False):
         self.path = Path(path).expanduser().resolve()
         if not (self.path / '.ontfs.ttl').is_file():
             raise ValueError('KB is not initialized. Run: scripts/kb init PATH')
         self.db = OntFSGraph(str(self.path))
-        if str(self.g.value(KB.schema, KB.version) or '') not in ('1', '2'):
+        legacy_version = self.g.value(LEGACY_KB.schema, LEGACY_KB.version)
+        if legacy_version is not None:
+            if str(legacy_version) not in ('1', '2'):
+                raise ValueError('Unsupported legacy KB schema version: ' + str(legacy_version))
+            if not allow_legacy:
+                raise ValueError('Legacy namespace detected. Run scripts/kb migrate to upgrade to urn:mymem:')
+        elif str(self.g.value(KB.schema, KB.version) or '') not in ('1', '2', SCHEMA_VERSION):
             raise ValueError('KB schema is missing or unsupported. Run init for an existing ONTFS graph.')
 
     @property
@@ -74,11 +82,13 @@ class Store:
         db = OntFSGraph(str(path))
         with db.transaction():
             g = db.graph
+            if g.value(LEGACY_KB.schema, LEGACY_KB.version) is not None:
+                raise ValueError('Legacy namespace detected. Run scripts/kb migrate first')
             version = g.value(KB.schema, KB.version)
-            if version is not None and str(version) not in ('1', '2'):
-                raise ValueError('Unsupported research KB schema version: ' + str(version))
+            if version is not None and str(version) not in ('1', '2', SCHEMA_VERSION):
+                raise ValueError('Unsupported myMem schema version: ' + str(version))
             if version is None:
-                g.add((KB.schema, KB.version, Literal('2')))
+                g.add((KB.schema, KB.version, Literal(SCHEMA_VERSION)))
             for kind, values in [('type', SEED_TYPES), ('relation', SEED_RELATIONS)]:
                 for name, description in values.items():
                     uri = term(kind, name)
@@ -119,8 +129,39 @@ class Store:
         return 'notes/' + hashlib.sha256(str(node).encode()).hexdigest() + '.md'
 
     def migrate(self):
-        """Publish content files before atomically switching the RDF references."""
+        """Upgrade legacy terms and bodies under one lock; preserve existing files."""
+        backup = None
+        renamed = 0
         with self.db.transaction():
+            old_version = self.g.value(LEGACY_KB.schema, LEGACY_KB.version)
+            current_version = self.g.value(KB.schema, KB.version)
+            if old_version is not None and str(old_version) not in ('1', '2'):
+                raise ValueError('Unsupported legacy KB schema version: ' + str(old_version))
+            if old_version is None and str(current_version or '') not in ('1', '2', SCHEMA_VERSION):
+                raise ValueError('Unsupported KB schema version')
+            triples = list(self.g)
+            uris = {t for triple in triples for t in triple if isinstance(t, URIRef)}
+            mapping = {t: URIRef(str(KB) + str(t)[len(str(LEGACY_KB)):])
+                       for t in uris if str(t).startswith(str(LEGACY_KB))}
+            if any(target in uris for target in mapping.values()):
+                raise ValueError('Namespace migration collision; mixed legacy and mymem identifiers')
+            if mapping or str(current_version) != SCHEMA_VERSION:
+                backup = '.ontfs.ttl.pre-mymem-' + uuid.uuid4().hex + '.bak'
+                atomic_write(self.path / backup, self.db.db_path.read_bytes().decode('utf-8'))
+            if mapping:
+                # Proposal endpoints are plain literals in the original storage contract.
+                reference_fields = {LEGACY_KB.subject, LEGACY_KB.target, LEGACY_KB.node}
+                converted = []
+                for subject, predicate, obj in triples:
+                    if (predicate in reference_fields and isinstance(obj, Literal)
+                            and str(obj).startswith(str(LEGACY_KB))):
+                        obj = Literal(str(KB) + str(obj)[len(str(LEGACY_KB)):],
+                                      lang=obj.language, datatype=obj.datatype)
+                    converted.append(tuple(mapping.get(t, t) for t in (subject, predicate, obj)))
+                self.g.remove((None, None, None))
+                for triple in converted:
+                    self.g.add(triple)
+                renamed = len(mapping)
             pending = []
             for n in self.g.subjects(RDF.type, KB.Capture):
                 legacy = self.g.value(n, KB.content)
@@ -136,9 +177,10 @@ class Store:
                 atomic_write(path, content)
                 self.g.set((n, KB.contentFile, Literal(relative)))
                 self.g.remove((n, KB.content, None))
-            self.g.set((KB.schema, KB.version, Literal('2')))
+            self.g.set((KB.schema, KB.version, Literal(SCHEMA_VERSION)))
             self.db.is_dirty = True
-        return {'kb': str(self.path), 'migrated': len(pending), 'schemaVersion': 2}
+        return {'kb': str(self.path), 'migrated': len(pending), 'renamedTerms': renamed,
+                'schemaVersion': int(SCHEMA_VERSION), 'namespace': str(KB), 'backup': backup}
 
     def vocabulary(self, kind):
         return sorted([{'name': self.value(s, RDFS.label), 'description': self.value(s, RDFS.comment),
@@ -167,7 +209,7 @@ class Store:
             raise ValueError('Title, content and source must be nonempty')
         slug(node_type)
         with self.db.transaction():
-            if self.value(KB.schema, KB.version) != '2':
+            if self.value(KB.schema, KB.version) != SCHEMA_VERSION:
                 raise ValueError('Run scripts/kb migrate to move existing content to Markdown first')
             n = ident()
             relative = self.markdown_name(n)

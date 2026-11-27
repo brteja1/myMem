@@ -1,6 +1,6 @@
-# Research KB development and use
+# myMem development and use
 
-For research capture/recall, read `skills/research-kb/SKILL.md` and use its CLI.
+For research capture/recall, read `skills/mymem/SKILL.md` and use its CLI.
 The same skill supports all agents; do not add agent-dependent storage formats.
 
 For every repository update, read and follow the spec-driven-development skill:
@@ -19,3 +19,7 @@ For code changes, preserve docs/spec.md requirements and docs/plan.md mappings.
 Run `python3 -m unittest discover -s tests -v` and `node --check web/app.js`.
 Keep ONTFS source unchanged; use the pinned submodule. Do not store research data
 in this plugin checkout unless the user explicitly chooses that location.
+
+Before modifications, read `mathematical-abstractions-formal-reasoning/PROJECT_MEMORY.md`
+and the affected task index. Record relevant skill selection and follow its workflow;
+reassess impact on the indexed arguments, mappings and evidence.

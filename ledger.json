@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "name": "Portable ONTFS research KB v1",
+  "name": "myMem: portable ONTFS research memory",
   "dependencyGraphComplete": false,
   "decisions": [],
   "artifacts": [
@@ -136,17 +136,17 @@
     },
     {
       "id": "A27",
-      "path": "skills/research-kb/SKILL.md",
+      "path": "skills/mymem/SKILL.md",
       "role": "implementation"
     },
     {
       "id": "A28",
-      "path": "skills/research-kb/references/commands.md",
+      "path": "skills/mymem/references/commands.md",
       "role": "implementation"
     },
     {
       "id": "A29",
-      "path": "skills/research-kb/scripts/kb",
+      "path": "skills/mymem/scripts/kb",
       "role": "implementation"
     },
     {
@@ -178,6 +178,41 @@
       "id": "A35",
       "path": "tests/browser_check.py",
       "role": "checker"
+    },
+    {
+      "id": "A36",
+      "path": "mathematical-abstractions-formal-reasoning/PROJECT_MEMORY.md",
+      "role": "specification"
+    },
+    {
+      "id": "A37",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/README.md",
+      "role": "specification"
+    },
+    {
+      "id": "A38",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/catalog-lookup-log.md",
+      "role": "specification"
+    },
+    {
+      "id": "A39",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/consistency.md",
+      "role": "specification"
+    },
+    {
+      "id": "A40",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/decisions.md",
+      "role": "specification"
+    },
+    {
+      "id": "A41",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/derivations.md",
+      "role": "specification"
+    },
+    {
+      "id": "A42",
+      "path": "mathematical-abstractions-formal-reasoning/mymem-rename/tests.md",
+      "role": "specification"
     }
   ],
   "requirements": [
@@ -195,14 +230,14 @@
     },
     {
       "id": "R2",
-      "statement": "Capture exact UTF-8 bodies in separate Markdown files; preserve file references, provenance and original checksums in RDF, with identity-preserving legacy migration.",
+      "statement": "Capture exact UTF-8 Markdown bodies and provenance; explicit schema-3 migration changes legacy URI prefixes while preserving suffixes, links, content and history.",
       "origin": "human",
       "source": "A15",
       "locator": "R2",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
       }
     },
     {
@@ -250,7 +285,7 @@
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
       }
     },
     {
@@ -267,14 +302,14 @@
     },
     {
       "id": "R8",
-      "statement": "R8: Ship portable SKILL.md, agent adapters, CLI, installation and usage docs.",
+      "statement": "Ship portable mymem skill and adapters with shared config; explicitly migrate legacy namespace to urn:mymem: in repository and installed KB.",
       "origin": "human",
       "source": "A15",
       "locator": "R8",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
       }
     },
     {
@@ -350,7 +385,14 @@
         "A32",
         "A33",
         "A34",
-        "A35"
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
       ],
       "dependsOn": [],
       "assumptions": [
@@ -397,7 +439,7 @@
             "tests",
             "-v"
           ],
-          "scope": "Fourteen scenarios including Markdown authority, migration failure/conflicts, HTTP, concurrent captures and standalone installation/update."
+          "scope": "Sixteen scenarios including explicit schema-3 namespace upgrade, backup/retry, collision rejection, proposal history, Markdown preservation, HTTP and portable installation."
         },
         {
           "id": "review",
@@ -454,7 +496,14 @@
         "A32",
         "A33",
         "A34",
-        "A35"
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
       ],
       "dependsOn": [
         "O1"
@@ -561,7 +610,14 @@
         "A32",
         "A33",
         "A34",
-        "A35"
+        "A35",
+        "A36",
+        "A37",
+        "A38",
+        "A39",
+        "A40",
+        "A41",
+        "A42"
       ],
       "dependsOn": [
         "O1"

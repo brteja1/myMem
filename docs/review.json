@@ -45,5 +45,33 @@
       "Manual content edits do not update original capture checksums; backups require RDF and Markdown together.",
       "External skill and assurance runner paths are machine-specific dependencies; unavailable tools must be reported."
     ]
+  },
+  "skillRenameReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R8 skill discovery rename and R1/R6 compatibility",
+    "decisions": [
+      "User-facing name myMem; lowercase mymem for skill folder/frontmatter and plugin identifiers.",
+      "Keep mykb module/config, MYKB_CONFIG, RDF namespace and stored captures compatible.",
+      "Rename shared installation, refresh its runtime and verify configured recall; no old duplicate skill."
+    ],
+    "limitations": [
+      "Host reload may be required for skill discovery.",
+      "Metadata and packaging tests do not test live model sessions."
+    ]
+  },
+  "namespaceUpgradeReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R2/R5/R6/R8 schema-3 namespace upgrade; supersedes DEC-001 namespace preservation",
+    "findings": [
+      "Explicit locked migration converts URI terms and proposal endpoint literals; literal source text and content files are preserved.",
+      "Destination collisions and unknown versions fail; backup is published before mutation and tests cover backup failure and retry.",
+      "Caller IDs change prefixes; existing opaque content paths remain valid; installation refresh preserves ONTFS."
+    ],
+    "limitations": [
+      "Finite tests and same-agent review; no universal proof.",
+      "Graph backup plus unchanged notes permits restoration; external bookmarks require updated IDs."
+    ]
   }
 }

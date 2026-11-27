@@ -10,11 +10,11 @@ scripts/kb migrate
 scripts/kb capture --title 'Atomic graph writes' --source 'session:2026-11-25' --locator 'selected discussion' --type best-practice --file /tmp/excerpt.txt
 scripts/kb recall 'atomic graph' --type best-practice --limit 10
 scripts/kb recall '' --relation depends-on
-scripts/kb show urn:research-kb:node/UUID
+scripts/kb show urn:mymem:node/UUID
 scripts/kb vocabulary type
 scripts/kb vocabulary relation
 scripts/kb proposals
-scripts/kb propose-vocabulary type experiment --description 'Experimental setup, observations and limitations' --parent note --node urn:research-kb:node/UUID
+scripts/kb propose-vocabulary type experiment --description 'Experimental setup, observations and limitations' --parent note --node urn:mymem:node/UUID
 scripts/kb propose-vocabulary relation tests --description 'Source experiment tests target claim'
 scripts/kb propose-link SOURCE_ID supports TARGET_ID --reason 'Specific evidence supporting the target'
 scripts/kb decide PROPOSAL_ID accept --reviewer 'user approval in this session'
@@ -41,11 +41,15 @@ metadata, original capture checksums, vocabularies, links and proposal history.
 are visible on the next query or browser refresh. Checksums record the original
 captured text, not subsequent manual edits.
 
-Run `migrate` once on an older RDF-only KB. It writes each body verbatim before
+Run `migrate` explicitly on an older KB to upgrade to schema 3 (`urn:mymem:`).
+It backs up the graph and converts legacy URI terms and proposal endpoints, while
+preserving UUID suffixes and existing Markdown filenames/bytes. Old external IDs
+need updating. Unknown versions and namespace collisions fail.
+For an RDF-only KB, it writes each body verbatim before
 atomically replacing RDF bodies with file references. Conflicting files cause an
-error; IDs and links stay unchanged. Repeating migration is safe. An interrupted
+error; links are preserved under the prefix mapping. Repeating migration is safe. An interrupted
 write can leave unreferenced Markdown files; retry migration to finish. Legacy
-KBs remain readable but must be migrated before new captures.
+namespace KBs require migration before other commands.
 
 Back up `.ontfs.ttl` and `notes/` together. ONTFS uses `.ontfs.ttl.lock` during
 writes. No secondary index is required. The JSON config only remembers the path.
