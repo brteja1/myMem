@@ -102,3 +102,10 @@ remain ignored. Artifact IDs A36-A42 are retired; R1-R10 and O1-O3 remain stable
 Fresh clones use tracked spec, plan, review and ledger without local notes.
 This changes release inputs, so all ten declared checks require fresh runner
 evidence; current admission is reported by assurance.py check ledger.json.
+
+## README scope (2026-11-27)
+
+README simplified to the requested summary, capabilities and commands, ontology
+and ONTFS dependency. Command examples reviewed against the command reference.
+The tracked README and review change invalidates O1-O3 evidence conservatively;
+all ten declared checks must pass through the runner before delivery.

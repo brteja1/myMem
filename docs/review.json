@@ -87,5 +87,18 @@
       "Removal applies to the current tree; earlier Git history still contains these files.",
       "Same-agent review; no independent proof."
     ]
+  },
+  "readmeScopeReview": {
+    "date": "2026-11-27",
+    "reviewer": "implementing agent; same-agent review",
+    "scope": "R8 README summary and command discoverability",
+    "findings": [
+      "README contains summary, capabilities and CLI examples, ontology and ONTFS dependency only.",
+      "Examples checked against the existing command reference; detailed skill and command links retained.",
+      "Runtime and requirements unchanged."
+    ],
+    "limitations": [
+      "Documentation review; existing executable checks cover packaging and runtime."
+    ]
   }
 }

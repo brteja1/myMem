@@ -62,3 +62,10 @@ Retire artifact IDs A36-A42 without renumbering remaining artifacts or requireme
 Use spec-driven-development and its verification maintenance workflow: impact,
 rerun affected checks, then check admission before committing and pushing.
 No runtime or mathematical mapping changes.
+
+## README scope (2026-11-27)
+
+R8/O3: keep README to summary, capabilities and skill commands, ontology and ONTFS
+dependency. Existing skill and command references retain detailed usage. Follow
+spec-driven-development verification maintenance; refresh affected O1-O3 checks.
+No runtime, requirement or mathematical mapping changes.
