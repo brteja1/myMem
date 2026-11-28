@@ -23,7 +23,17 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
   vocabulary and assigns the proposed type without rewriting old vocabulary.
 - R5: Each capture reports ranked existing-node candidates and pending related-to
   suggestions with evidence/reasons. No overlap means an explicit empty outcome.
-  Agents inspect full candidates and propose more precise directed relations.
+  After every successful capture, agents review connections without a separate
+  request: inspect current predicate definitions, full candidate content and
+  provenance, and search alternate terms beyond lexical candidates. Prefer fitting
+  supported predicates in either direction and explain evidence and uncertainty.
+  Report proposed links with IDs or no justified matches with search scope;
+  disclose blocked/incomplete review. Avoid duplicate edges/proposals. If existing
+  predicates cannot express a useful connection, suggest a defined, directed
+  predicate with concrete notes, evidence and existing alternatives. New vocabulary
+  requires user approval before activation; subsequent edges require their own
+  approval or an explicitly authorized batch. Vocabulary approval alone does not
+  approve edges. This semantic review is agent-assisted, not a CLI guarantee.
   New relations/types have descriptions and may declare a parent. Proposals must
   be accepted/rejected explicitly. Acceptance validates references atomically.
 - R6: ONTFS RDF is authoritative for metadata and relations; pending proposals are separate from asserted

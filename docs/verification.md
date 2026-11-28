@@ -193,3 +193,19 @@ Pre-change impact admitted all ten checks; final tracked edits invalidate all
 O1-O3 evidence because dependencyGraphComplete is false. Rerun all ten declared
 checks through assurance.py run and use the final check output for admission.
 See readmePromptReview in docs/review.json; no mathematical mapping changes.
+
+
+## Post-capture connection review (2026-11-28)
+
+R5/O1 and R8/O3: skill-creator plus spec-driven-development maintenance and scoped
+implementation-conformance assurance review. The portable skill now explicitly
+continues after capture: read current predicates, inspect full notes/provenance,
+search alternate terms, prefer supported relations, and report suggestions or no
+justified matches (or incomplete review). New predicates require approval before
+activation; edges have separate approval or an explicitly authorized batch.
+See postCaptureConnectionReview in docs/review.json and the mapped plan section.
+Existing finite relation lifecycle and installed-bundle checks cover the CLI
+primitives, not agent semantic judgment. No live model evaluation, new mathematical
+claim, shared installation update or personal KB mutation is claimed. Pre-change
+impact admitted all ten checks; the incomplete dependency graph requires all ten
+to be refreshed. Use runner receipts and final check for current admission.

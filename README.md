@@ -40,6 +40,11 @@ titles and topics with your own. Each prompt is a separate request.
 The agent uses the skill's CLI to carry out these requests. Source capture depends
 on the agent's available retrieval tools and visible conversation history.
 
+After each capture, the skill reviews new notes for connections to existing notes,
+using current predicates and searching beyond word overlap. It explains suggested
+links or reports no justified matches. When a new predicate would help, it proposes
+a definition and waits for your approval before adding it; links need approval too.
+
 Recall uses deterministic lexical search and exact type/relation filters. Link
 suggestions and vocabulary additions remain pending until explicitly approved.
 ZIP exports contain the full RDF graph, Markdown notes and a checksum manifest.

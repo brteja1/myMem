@@ -36,6 +36,17 @@ Suggested links are reified proposals and do not appear as asserted graph edges.
 Approval is atomic and auditable. Ontology additions are additive; renames,
 deletions, content edits and inferred entailments are deliberately outside v1.
 
+After capture, the agent reads `vocabulary relation`, uses `recall` with relevant
+terms and synonyms, and reads candidate notes with `show`. These CLI operations
+support the skill's semantic connection review; capture itself only supplies
+lexical candidates. Use supported predicates with `propose-link` and explain the
+note pair, direction and evidence. Report no justified matches or incomplete review.
+For a missing predicate, use `propose-vocabulary relation NAME --description TEXT`
+(with `--parent EXISTING_RELATION` if useful), present its proposal ID, and wait
+for user approval before `decide ... accept`. Only then propose the concrete edge;
+accepting vocabulary alone does not approve edges. Check existing links and pending
+proposals before suggesting duplicates.
+
 Capture bodies live in separate UTF-8 Markdown files at `notes/<stable-id>.md`.
 The `.ontfs.ttl` graph stores relative `contentFile` references, titles, source
 metadata, original capture checksums, vocabularies, links and proposal history.

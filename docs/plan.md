@@ -164,3 +164,23 @@ implementation-conformance review. Preserve requirement/obligation IDs and
 existing mathematical mappings; no runtime behavior or new mathematics.
 After final documentation/review/ledger edits, run impact, refresh all ten checks
 conservatively through assurance.py run, then check admission.
+
+## Post-capture connection review (2026-11-28)
+
+R5/O1 and R8/O3: reviewed before editing. Strengthen the portable skill's existing
+relation review without changing the CLI, storage or approval semantics.
+1. After each successful capture, read current relation vocabulary, inspect the
+   new note and existing candidates, search alternate terms and assess meaning.
+   Prefer supported precise predicates; report evidence, direction and uncertainty.
+2. Suggest a new predicate only when existing definitions cannot express a useful
+   connection; present definition, alternatives and example direction, leave its
+   vocabulary proposal pending until approval, then propose its edge separately.
+3. Align the command reference, README, R5 contract and ledger validation/review.
+   Report no justified connections or incomplete review explicitly. Reassess local
+   indexed evidence; existing finite lifecycle tests remain applicable.
+4. Validate skill metadata and review the workflow against actual CLI operations;
+   run impact, refresh all ten checks through the assurance runner, then check.
+Dependencies: 2 follows 1; 3 follows 1/2; final evidence follows all edits.
+Skills: skill-creator for the focused skill edit; spec-driven-development and its
+verification-maintenance reference for assurance; implementation-conformance in
+scoped assurance review mode. No new mathematical premise or runtime change.

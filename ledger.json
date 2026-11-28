@@ -266,14 +266,14 @@
     },
     {
       "id": "R5",
-      "statement": "R5: Each capture reports ranked existing-node candidates and pending related-to",
+      "statement": "After every capture, agents review semantic connections using current predicates and full notes beyond lexical candidates, report outcomes and propose justified directed links; new predicates and edges require explicit approval.",
       "origin": "human",
       "source": "A15",
       "locator": "R5",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+        "rationale": "User requested post-capture analysis using supported predicates and approval for new predicates on 2026-11-28; implementing agent reviewed the skill workflow against existing CLI operations. Semantic review remains agent-assisted."
       }
     },
     {
@@ -637,7 +637,8 @@
         "O1"
       ],
       "assumptions": [
-        "Agent hosts support SKILL.md execution; no live model tests; no global host configuration modified."
+        "Agent hosts support SKILL.md execution; no live model tests; no global host configuration modified.",
+        "Post-capture semantic connection review depends on the agent following SKILL.md; packaging and finite CLI tests do not validate live model judgment."
       ],
       "catalog": [
         {

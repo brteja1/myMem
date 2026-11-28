@@ -34,21 +34,36 @@ capture the session automatically.
    interpolating untrusted source content into shell commands. Preserve temporary
    input only as needed; the full captured text lives in separate Markdown files
    under the chosen KB's `notes/` directory. RDF stores file references and metadata.
-4. Inspect the returned node, proposals and candidates. Every capture must receive
-   a relation review: recall alternate terms and relevant concepts when lexical
-   candidates miss semantic matches. Read candidate content before asserting a
-   specific relation. Explain suggested edges, direction, evidence and uncertainty.
-   Keep `related-to` only where a stronger claim is unsupported. Use `propose-link`
-   to suggest precise links; reject superseded proposals when the user decides.
+4. After every successful capture, continue with a connection review without
+   waiting for a separate request. Run `scripts/kb vocabulary relation` and read
+   the current predicate definitions, including user-added relations. Inspect the
+   returned node, proposals and existing-note candidates; use `show` to read full
+   candidate content and provenance. Search alternate terms and relevant concepts
+   with `recall` to look beyond lexical overlap, even when capture returns no
+   candidates. Assess connections in either direction using the notes' meaning.
+   Prefer the most precise supported predicate whose definition fits the evidence;
+   keep `related-to` only for justified topical overlap without a stronger claim.
+   Use `propose-link` for useful connections, checking current links and pending
+   proposals to avoid duplicates. Show source/target IDs and titles, predicate,
+   direction, evidence, uncertainty and proposal IDs. Reject superseded proposals
+   only when the user decides. If no connection is justified, state that outcome
+   and the search scope; if review is blocked or incomplete, report what remains.
+   Empty lexical results alone do not establish that no connection exists.
 5. If no existing type fits, suggest a new slug, definition, parent if useful,
    and existing-type alternatives. Capturing an unknown type creates a pending
    type proposal with temporary `note` classification. Show it to the user. To
    refine its default definition, reject it and propose a better-defined type
    associated with the new node via `--node`. Do not silently force a poor fit.
-6. New relation needs: propose its vocabulary first, explaining direction and
-   distinguishing it from existing predicates. Once approved, propose the edge.
-   Parent relations/types document hierarchy; search uses exact types and relations
-   and does not infer inheritance.
+6. If a useful connection cannot be expressed by existing predicates, suggest a
+   new relation with a slug, definition, source-to-target meaning, concrete note
+   pair, evidence and optional existing parent. Explain why the closest supported
+   predicates are inadequate. Use `propose-vocabulary relation` to leave the
+   suggestion pending and present its ID for user approval; do not introduce it
+   into the active vocabulary without approval. After that vocabulary proposal is
+   approved and accepted, use `propose-link` for the concrete edge and present it
+   for its own approval (or an explicitly authorized batch). Vocabulary approval
+   alone does not approve any edges. Parent relations/types document hierarchy;
+   search uses exact types and relations and does not infer inheritance.
 7. Present proposals as suggestions. Call `decide ... accept` only with the user's
    approval (specific proposal or explicitly authorized batch). Record the actual
    reviewer; never claim independent review. Rejection preserves audit history.
