@@ -4,6 +4,27 @@ myMem is a portable AI skill for capturing research, recalling it with provenanc
 and exploring an evolving knowledge graph. Codex, Claude Code, Gemini CLI and
 other agents share Markdown notes and an ONTFS RDF metadata graph.
 
+## Install or uninstall the standalone skill
+
+From the repository root, run the following with GNU Make and Python 3.10+.
+
+```sh
+git submodule update --init --recursive
+make install
+```
+
+`make install` installs or refreshes `~/.agents/skills/mymem`. Run
+`make uninstall` to remove the skill bundle. Keep your knowledge base outside
+that directory so it survives removal. To choose a different skills directory,
+pass the same `SKILLS_DIR` to both targets, for example
+`make install SKILLS_DIR="$HOME/.claude/skills"`. Use `PYTHON` to select a Python
+executable. Marketplace installations are managed by their host.
+
+To back up the configured knowledge base before removing the skill, run
+`make uninstall EXPORT="$HOME/mymem-backup.zip"`. Use a new ZIP path outside
+the skill and KB directories. If export fails, the skill stays installed.
+Set `MYKB_CONFIG` if you use a custom configuration file.
+
 ## What you can ask myMem
 
 Invoke the skill as `$mymem` and describe what you want to save, recall or explore.

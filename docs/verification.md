@@ -209,3 +209,16 @@ primitives, not agent semantic judgment. No live model evaluation, new mathemati
 claim, shared installation update or personal KB mutation is claimed. Pre-change
 impact admitted all ten checks; the incomplete dependency graph requires all ten
 to be refreshed. Use runner receipts and final check for current admission.
+
+## Makefile installation lifecycle (2026-11-28)
+
+R8/O3 maps the Makefile and installer to the behavior check in O1. The integration
+tests exercise a temporary skills directory with spaces, refresh, the bundled CLI,
+repeated uninstall, preservation of external config/KB and sibling skills, and
+refusal of unrelated directories and symlinks. The check requires GNU Make and
+Python on the local test host. See `makeInstallReview` in `docs/review.json` for
+the scoped same-agent review. No catalog mapping changes are required.
+
+The R8/R11 uninstall export test uses a temporary configured KB and inspects the
+note in the ZIP after removal. A missing configuration and a ZIP destination
+inside the installation each fail while the bundle remains in place.

@@ -184,3 +184,25 @@ Dependencies: 2 follows 1; 3 follows 1/2; final evidence follows all edits.
 Skills: skill-creator for the focused skill edit; spec-driven-development and its
 verification-maintenance reference for assurance; implementation-conformance in
 scoped assurance review mode. No new mathematical premise or runtime change.
+
+## Makefile installation lifecycle (2026-11-28)
+
+R8/O3: reviewed before implementation. Add `make install` (install or refresh)
+and `make uninstall`, defaulting to `$(HOME)/.agents/skills` with `SKILLS_DIR`
+and `PYTHON` overrides. Reuse scripts/install.py; add guarded removal of only
+the named mymem installation, treating absence as success and refusing symbolic
+links or unrecognized directories. Preserve external KB/config and sibling skills.
+Map Makefile and lifecycle tests into the existing ledger. Test a temporary path
+containing spaces, refresh, runnable installed CLI, repeat removal, unrelated
+data preservation and refusal paths. Align README/spec/review/verification,
+then impact and refresh required assurance checks before final admission.
+Skills: spec-driven-development maintenance and scoped implementation-conformance
+assurance review. Existing catalog mappings remain unchanged: filesystem packaging
+has no new mathematical premise. Implementation follows this reviewed plan;
+verification follows final source and documentation edits.
+
+R8/R11, O1/O3 extension: `make uninstall EXPORT=ARCHIVE.zip` runs the existing
+CLI export for the configured KB before deleting the bundle. Validate the target
+and reject archive paths inside it before export. Test the archive contents and
+confirm refusal or export failure leaves the installation intact, then refresh
+the existing assurance checks. The same maintenance and review skills apply.

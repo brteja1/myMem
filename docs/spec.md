@@ -59,6 +59,14 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
   capabilities through example prompts to AI agents and links the CLI reference. Preserve existing
   config paths and capture data when renaming the skill; the authorized schema-3 upgrade changes identifier prefixes as specified below.
   Agent discovery differs; portable operation is explicit instruction plus CLI.
+  `make install` installs or refreshes the standalone bundle, preserving any
+  bundled ONTFS source on refresh. `make uninstall` removes the recognized bundle
+  only, succeeds when it is absent, and refuses symlinks or unrecognized targets.
+  Both targets default to `~/.agents/skills` and accept `SKILLS_DIR` and `PYTHON`.
+  External KB data, configuration and sibling skills are preserved.
+  `make uninstall EXPORT=ARCHIVE.zip` requires a recognized installation and
+  a successful R11 export of the configured KB before removing the bundle.
+  The archive must be outside the installation and the KB directory.
   Local reasoning notes are excluded from Git and are not release prerequisites;
   tracked specifications, plans, review records and ledger remain authoritative.
 - R9: Pin ONTFS as a Git submodule. Where parent Git metadata is read-only,

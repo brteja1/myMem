@@ -199,5 +199,19 @@
       "Same-agent instruction and API review; no live model semantic-link benchmark or autonomous semantic analysis in the CLI.",
       "All ten declared checks require fresh runner receipts after these edits; final assurance check is the admission authority."
     ]
+  },
+  "makeInstallReview": {
+    "date": "2026-11-28",
+    "reviewer": "implementing agent; same-agent assurance review",
+    "scope": "R8/R11 and O1/O3 Makefile installation lifecycle",
+    "findings": [
+      "Makefile delegates install/refresh and uninstall to scripts/install.py with the same destination. Existing direct installer arguments remain supported.",
+      "Removal checks the final mymem path for symlinks and recognizes the standalone skill by its skill file and bundled store. Missing installations succeed. External config, KB data and sibling skills are outside removal scope.",
+      "The O1 behavior check exercises both Makefile targets in isolation and is a dependency of O3. No catalog mappings change.",
+      "The optional backup runs the existing configured-KB export before removal. The resolved archive path must be outside the bundle, and export failures prevent removal. The integration test verifies the ZIP note content and failure ordering."
+    ],
+    "limitations": [
+      "Verification uses temporary directories and a trusted filesystem. Keep user data outside the standalone bundle."
+    ]
   }
 }

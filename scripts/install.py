@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
-"""Build a self-contained Agent Skills installation without editing host config."""
+"""Install or remove a self-contained skill without editing host config or KB data."""
 import argparse
 import json
 import shutil
+import subprocess
+import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -32,10 +34,42 @@ def install(destination, update=False):
     return target
 
 
+def uninstall(destination, archive=None):
+    # Resolve the parent, not the child: a symlink named mymem must be refused.
+    target = Path(destination).expanduser().resolve() / 'mymem'
+    if target.is_symlink():
+        raise ValueError('Refusing to uninstall a symbolic link: ' + str(target))
+    if not target.exists():
+        if archive is not None:
+            raise ValueError('No skill installed at ' + str(target) + '; use scripts/kb export to back up your KB')
+        return target
+    if not ((target / 'SKILL.md').is_file() and
+            (target / 'runtime/mykb/store.py').is_file()):
+        raise ValueError('Refusing to uninstall an unrecognized skill installation: ' + str(target))
+    if archive is not None:
+        path = Path(archive).expanduser().absolute()
+        if path.resolve().is_relative_to(target):
+            raise ValueError('Choose an export archive outside the skill installation')
+        subprocess.run([sys.executable, str(ROOT / 'scripts/kb'), 'export', str(path)], check=True)
+    shutil.rmtree(target)
+    return target
+
+
 if __name__ == '__main__':
     p = argparse.ArgumentParser(description=__doc__)
     p.add_argument('--destination', required=True, help='Agent skills directory; no host configuration is changed')
-    p.add_argument('--update', action='store_true', help='Refresh an existing skill runtime, preserving its ONTFS source')
+    action = p.add_mutually_exclusive_group()
+    action.add_argument('--update', action='store_true', help='Refresh an existing skill runtime, preserving its ONTFS source')
+    action.add_argument('--uninstall', action='store_true', help='Remove only a recognized mymem installation; absent is a no-op')
+    p.add_argument('--export', metavar='ARCHIVE.zip', help='Export the configured KB before uninstalling')
     a = p.parse_args()
-    try: print(json.dumps({'installed': str(install(a.destination, a.update))}))
+    if a.export is not None and not a.uninstall:
+        p.error('--export requires --uninstall')
+    try:
+        if a.uninstall:
+            print(json.dumps({'uninstalled': str(uninstall(a.destination, a.export))}))
+        else:
+            print(json.dumps({'installed': str(install(a.destination, a.update))}))
+    except subprocess.CalledProcessError:
+        p.exit(2, 'KB export failed; the skill was not removed.\n')
     except (OSError, ValueError) as e: p.exit(2, str(e) + '\n')

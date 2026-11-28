@@ -213,6 +213,16 @@
       "id": "A49",
       "path": "web/fonts/README.md",
       "role": "release"
+    },
+    {
+      "id": "A50",
+      "path": "Makefile",
+      "role": "implementation"
+    },
+    {
+      "id": "A51",
+      "path": "tests/test_install.py",
+      "role": "checker"
     }
   ],
   "requirements": [
@@ -302,14 +312,14 @@
     },
     {
       "id": "R8",
-      "statement": "Ship portable mymem skill and adapters with shared config and prompt-based README capability examples linked to CLI documentation; explicitly migrate legacy namespace to urn:mymem: in repository and installed KB.",
+      "statement": "Ship portable mymem skill and adapters with shared config and prompt-based README capability examples linked to CLI documentation; explicitly migrate legacy namespace to urn:mymem: in repository and installed KB. Provide Makefile targets to install, refresh and remove the standalone bundle while preserving external KB data and configuration. Support exporting the configured KB before removal.",
       "origin": "human",
       "source": "A15",
       "locator": "R8",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent. User requested agent-facing prompt examples instead of CLI capability examples in README on 2026-11-28; same-agent review against existing skill workflows."
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent. User requested agent-facing prompt examples instead of CLI capability examples in README on 2026-11-28; same-agent review against existing skill workflows. User requested Makefile install and uninstall targets, with destination and recognition defaults reviewed by the implementing agent. User requested an optional uninstall export."
       }
     },
     {
@@ -405,7 +415,9 @@
         "A46",
         "A47",
         "A48",
-        "A49"
+        "A49",
+        "A50",
+        "A51"
       ],
       "dependsOn": [],
       "assumptions": [
@@ -452,7 +464,7 @@
             "tests",
             "-v"
           ],
-          "scope": "Twenty-three scenarios including ZIP roundtrip, semantic review, stale snapshots and races, conflicting resources/files, unsafe/corrupt inputs, failure/retry, installed CLI, namespace migration and HTTP."
+          "scope": "Twenty-six scenarios including ZIP roundtrip, semantic review, stale snapshots and races, conflicting resources/files, unsafe/corrupt inputs, failure/retry, installed CLI, Makefile install/refresh and guarded uninstall with optional backup, namespace migration and HTTP."
         },
         {
           "id": "review",
@@ -631,14 +643,17 @@
         "A46",
         "A47",
         "A48",
-        "A49"
+        "A49",
+        "A50",
+        "A51"
       ],
       "dependsOn": [
         "O1"
       ],
       "assumptions": [
         "Agent hosts support SKILL.md execution; no live model tests; no global host configuration modified.",
-        "Post-capture semantic connection review depends on the agent following SKILL.md; packaging and finite CLI tests do not validate live model judgment."
+        "Post-capture semantic connection review depends on the agent following SKILL.md; packaging and finite CLI tests do not validate live model judgment.",
+        "Standalone Makefile lifecycle uses GNU Make and Python with a trusted destination. Keep KB and config data outside the skill bundle."
       ],
       "catalog": [
         {
