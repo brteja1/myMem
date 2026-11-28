@@ -149,3 +149,18 @@ use soft charcoal and subdued text for dark, and label the selector Light/Dark.
 Keep the stored light/dark values. Update existing browser color expectations,
 review desktop/mobile screenshots and refresh all ten required checks because
 the dependency graph is incomplete. No new behavior tests or math mappings.
+
+
+## README prompt examples (2026-11-28)
+
+R8/O3, with R1-R7/R11 workflow compatibility: replace the README CLI capability
+examples with standalone prompts users can give an AI agent. Cover storage
+selection, capture, recall, vocabulary, proposal review/approval, archives,
+exploration and migration; retain CLI reference and dependency setup commands.
+Reviewed before editing: each prompt maps to an existing skill workflow; source
+access depends on agent tools, and import/proposal approval stays explicit.
+Use spec-driven-development verification maintenance and scoped same-agent
+implementation-conformance review. Preserve requirement/obligation IDs and
+existing mathematical mappings; no runtime behavior or new mathematics.
+After final documentation/review/ledger edits, run impact, refresh all ten checks
+conservatively through assurance.py run, then check admission.

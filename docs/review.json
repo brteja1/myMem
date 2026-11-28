@@ -162,5 +162,22 @@
       "Same-agent review and finite Chrome/DOM scenarios; no independent review, other-engine coverage or exhaustive color vision/accessibility audit.",
       "Bundled fonts cover their upstream glyph sets; system fallback supplies unsupported characters. LocalStorage persistence depends on browser support/policy."
     ]
+  },
+  "readmePromptReview": {
+    "date": "2026-11-28",
+    "reviewer": "implementing agent; same-agent conformance review",
+    "scope": "R8/O3 prompt-based README; R1-R7/R11 workflow compatibility",
+    "skills": [
+      "/linuxdev/github/mathematical-abstractions/ai/skills/spec-driven-development/SKILL.md",
+      "/linuxdev/github/mathematical-abstractions/ai/skills/implementation-conformance/SKILL.md"
+    ],
+    "findings": [
+      "Capability examples now use standalone $mymem prompts checked against skills/mymem/SKILL.md; CLI reference and developer dependency setup remain linked or documented.",
+      "Prompts preserve explicit KB location, selected-context/source provenance, pending proposal review, reviewed import approval and separate duplicate IDs. Agent source-access limitations are stated.",
+      "No runtime, ONTFS, research data or mathematical mapping changes; stable requirement and obligation IDs retained."
+    ],
+    "limitations": [
+      "Same-agent documentation review; prompts are illustrative and have not been evaluated in live model sessions. Existing executable checks verify runtime and packaging."
+    ]
   }
 }

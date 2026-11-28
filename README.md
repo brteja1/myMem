@@ -4,7 +4,7 @@ myMem is a portable AI skill for capturing research, recalling it with provenanc
 and exploring an evolving knowledge graph. Codex, Claude Code, Gemini CLI and
 other agents share Markdown notes and an ONTFS RDF metadata graph.
 
-## Capabilities and commands
+## What you can ask myMem
 
 Invoke the skill as `$mymem` and describe what you want to save, recall or explore.
 It can capture selected discussions, files and fetched sources; search notes with
@@ -15,27 +15,30 @@ between a shaded warm light theme and a soft charcoal dark theme, remembering
 your choice. Inter interface text and Source Serif 4 reading text are bundled
 for offline use.
 
-The skill uses the following CLI commands. Run them from this checkout or use the
-installed skill's absolute `scripts/kb` path.
+Here are example prompts you can give your AI agent. Replace the example paths,
+titles and topics with your own. Each prompt is a separate request.
 
-```sh
-scripts/kb init /your/chosen/mymem
-scripts/kb capture --title 'Graph storage' --source /path/note.md --type concept --file /path/note.md
-scripts/kb recall 'graph storage' --type concept --limit 10
-scripts/kb show urn:mymem:node/UUID
-scripts/kb vocabulary type
-scripts/kb vocabulary relation
-scripts/kb propose-link SOURCE_ID supports TARGET_ID --reason 'Evidence connecting these notes'
-scripts/kb propose-vocabulary type experiment --description 'Experimental observations' --parent note
-scripts/kb proposals
-scripts/kb decide PROPOSAL_ID accept --reviewer 'user approval in this session'
-scripts/kb export /path/mymem-backup.zip
-scripts/kb --kb /path/destination import /path/mymem-backup.zip
-# After reviewing duplicates and approving the import:
-scripts/kb --kb /path/destination import /path/mymem-backup.zip --apply --review /path/review.json
-scripts/kb serve --port 8765
-scripts/kb migrate
-```
+| What you want to do | Example prompt |
+| --- | --- |
+| Choose where to keep your KB | `$mymem Set up my knowledge base at /your/chosen/mymem and remember that location.` |
+| Save part of a conversation | `$mymem Save the decisions and rationale from our discussion about graph storage, including open questions.` |
+| Capture a file | `$mymem Save /path/note.md as a concept titled "Graph storage", keeping the file path as its source.` |
+| Capture a web source | `$mymem Read https://example.com/article and save its key findings with the URL and section references. Separate quotations from your interpretation.` |
+| Recall prior research | `$mymem What have I saved about graph storage? Show up to ten concept notes with their original sources.` |
+| Read a specific note | `$mymem Show the full "Graph storage" note and its provenance. If several notes match, list them first.` |
+| Inspect the vocabulary | `$mymem List the types and relations currently available in my knowledge base.` |
+| Connect notes | `$mymem Review my graph storage notes and suggest directed connections. Explain the evidence for each and leave proposals pending for my review.` |
+| Extend the vocabulary | `$mymem Propose an "experiment" type for experimental observations, with "note" as its parent. Show the definition and existing alternatives for my review.` |
+| Review proposals | `$mymem Show pending proposals with their IDs and reasons so I can decide which to accept or reject.` |
+| Approve a reviewed proposal | `$mymem Accept proposal PROPOSAL_ID that we just reviewed, recording my approval in this session.` |
+| Back up the KB | `$mymem Export my knowledge base and Markdown notes to /path/mymem-backup.zip.` |
+| Preview an import | `$mymem Preview importing /path/mymem-backup.zip into /path/destination. Compare incoming and existing notes for semantic duplicates, show the findings, and wait for my approval before applying.` |
+| Apply a reviewed import | `$mymem I approve the import we just reviewed into /path/destination. Apply it, keeping duplicate notes as separate entries with their provenance.` |
+| Explore the graph | `$mymem Open the local knowledge graph explorer and give me its URL.` |
+| Upgrade an older KB | `$mymem Upgrade my configured legacy knowledge base to the current schema, creating a graph backup and preserving my Markdown notes and review history.` |
+
+The agent uses the skill's CLI to carry out these requests. Source capture depends
+on the agent's available retrieval tools and visible conversation history.
 
 Recall uses deterministic lexical search and exact type/relation filters. Link
 suggestions and vocabulary additions remain pending until explicitly approved.
@@ -59,7 +62,7 @@ Accepted edges, pending suggestions and review history remain distinct.
 
 Capture text lives in `notes/*.md`; the graph stores file references, provenance,
 types and relationships. Recall and the viewer read the current Markdown files.
-Back up the notes and graph together. Use `migrate` to upgrade older KBs to schema 3.
+Back up the notes and graph together. Ask the skill to upgrade older KBs to schema 3.
 
 ## ONTFS dependency
 

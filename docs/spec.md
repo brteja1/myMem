@@ -45,7 +45,8 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
   system appearance (light if unavailable). Storage failure must not block use.
   No runtime remote assets or remote upload. Source content remains inert.
 - R8: Ship the myMem skill as `skills/mymem` with name `mymem`, portable
-  SKILL.md, agent adapters, CLI, installation and usage docs. Preserve existing
+  SKILL.md, agent adapters, CLI, installation and usage docs. The README presents
+  capabilities through example prompts to AI agents and links the CLI reference. Preserve existing
   config paths and capture data when renaming the skill; the authorized schema-3 upgrade changes identifier prefixes as specified below.
   Agent discovery differs; portable operation is explicit instruction plus CLI.
   Local reasoning notes are excluded from Git and are not release prerequisites;

@@ -302,14 +302,14 @@
     },
     {
       "id": "R8",
-      "statement": "Ship portable mymem skill and adapters with shared config; explicitly migrate legacy namespace to urn:mymem: in repository and installed KB.",
+      "statement": "Ship portable mymem skill and adapters with shared config and prompt-based README capability examples linked to CLI documentation; explicitly migrate legacy namespace to urn:mymem: in repository and installed KB.",
       "origin": "human",
       "source": "A15",
       "locator": "R8",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent."
+        "rationale": "User explicitly authorized urn:mymem: prefix and installed-version upgrade on 2026-11-27; implementation details reviewed by implementing agent. User requested agent-facing prompt examples instead of CLI capability examples in README on 2026-11-28; same-agent review against existing skill workflows."
       }
     },
     {

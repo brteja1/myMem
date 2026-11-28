@@ -181,3 +181,15 @@ text. Browser RGB expectations updated for the revised backgrounds. R7/O2 and
 existing mappings remain; no new behavioral tests or mathematical claims.
 Same spec-driven-development maintenance and same-agent conformance review;
 refresh all ten checks and inspect both themes on desktop/mobile before install.
+
+
+## README prompt examples (2026-11-28)
+
+R8/O3: spec-driven-development maintenance and scoped implementation-conformance
+review selected for documentation-only interface examples. Prompts checked against
+the existing skill workflows for R1-R7/R11, including provenance, explicit
+approval and semantic import review. No live model prompt evaluation is claimed.
+Pre-change impact admitted all ten checks; final tracked edits invalidate all
+O1-O3 evidence because dependencyGraphComplete is false. Rerun all ten declared
+checks through assurance.py run and use the final check output for admission.
+See readmePromptReview in docs/review.json; no mathematical mapping changes.
