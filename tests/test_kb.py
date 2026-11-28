@@ -347,8 +347,13 @@ class KBTests(unittest.TestCase):
                                               ('/api/graph', 'POST', '', b'501'),
                                               ('/../../dependency-lock.json', 'GET', '', b'404')]:
             self.assertIn(status, request(path, method, headers)[0])
-        for path in ['/app.js', '/style.css']:
+        for path in ['/app.js', '/style.css', '/fonts/Inter.ttf', '/fonts/SourceSerif4.ttf']:
             self.assertIn(b'200 OK', request(path)[0])
+            if path.startswith('/fonts/'):
+                head, body = request(path)
+                self.assertIn(b'font/ttf', head)
+                self.assertTrue(body.startswith(b'\x00\x01\x00\x00'))
+        self.assertIn(b'404', request('/fonts/../app.js')[0])
 
     def test_concurrent_capture_preserves_all_writes(self):
         """R6/R10: ONTFS cross-process transaction prevents lost updates."""

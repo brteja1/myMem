@@ -33,6 +33,8 @@ def handler_for(path):
                 name = {'/': 'index.html', '/app.js': 'app.js', '/style.css': 'style.css'}[parsed.path]
                 mime = {'/': 'text/html', '/app.js': 'text/javascript', '/style.css': 'text/css'}[parsed.path]
                 self.respond((WEB / name).read_bytes(), mime + '; charset=utf-8')
+            elif parsed.path in ('/fonts/Inter.ttf', '/fonts/SourceSerif4.ttf'):
+                self.respond((WEB / parsed.path.lstrip('/')).read_bytes(), 'font/ttf')
             else:
                 self.send_error(404)
 

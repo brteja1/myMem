@@ -133,3 +133,51 @@ README archive usage now includes explicit-destination preview and approved
 apply with a review file. This documentation delivery uses the existing
 spec-driven-development maintenance workflow; O1-O3 receipts are refreshed
 after final edits before commit and push.
+
+
+## 3D explorer (2026-11-28)
+
+R7/O2: spec-driven-development maintenance plus implementation-conformance
+assurance review; see graph3DReview in docs/review.json and plan.md. Existing
+RDFGraph identity/direction mapping remains; XYZ geometry is presentation state.
+No new mathematical claim or proof is introduced. DOM checks add depth/camera,
+selection, self-edge and asynchronous race regressions. Chrome checks actual
+pointer orbit/pan, wheel zoom, keyboard, fit, opt-in animation and responsive
+projection alongside prior search/source/provenance cases. Screenshots are
+.assurance/viewer-desktop.png and viewer-mobile.png. Screenshot inspection found
+small mobile labels; projection now uses viewport-sized coordinates.
+
+Pre-change impact admitted all ten declared checks. Final source/document edits
+invalidate all O1-O3 receipts conservatively; rerun every check via assurance.py
+run, then check ledger.json. Current runner output is authoritative, including
+any blockers. Sandbox prevents loopback sockets; live HTTP/Chrome and socket
+unit tests need the permitted escalated runner. Finite Chrome/DOM scenarios do
+not establish performance at large scale or compatibility with other engines.
+
+
+## White/dark viewer themes (2026-11-28)
+
+R7/O2 and R8 packaging: spec-driven-development maintenance and same-agent
+implementation-conformance review (themeReview in review.json). No new catalog
+claim: the existing RDFGraph mapping is unchanged by appearance state.
+DOM checks cover system/default/saved/invalid preferences and blocked storage.
+Chrome checks both themes, state retention, system changes, reload persistence,
+local font loading and desktop/mobile width. HTTP checks verify exact font
+routes, TrueType signature and MIME; arbitrary font paths stay unavailable.
+Font sources/licenses are recorded in web/fonts/README.md. All fonts are local;
+no runtime font service or other external asset dependency is introduced.
+
+Inspect .assurance/viewer-desktop.png and viewer-mobile.png (white), plus
+viewer-desktop-dark.png and viewer-mobile-dark.png. Finite Chrome coverage and
+same-agent review do not establish compatibility with every browser or a full
+accessibility audit. Pre-change impact admitted all ten checks. The incomplete
+dependency graph conservatively requires all ten to be refreshed after these
+edits. Final assurance check output is authoritative; receipts are runner-issued.
+
+
+Palette refinement: the user found pure white too bright. Light screenshots now
+show shaded warm neutral surfaces, dark screenshots soft charcoal with subdued
+text. Browser RGB expectations updated for the revised backgrounds. R7/O2 and
+existing mappings remain; no new behavioral tests or mathematical claims.
+Same spec-driven-development maintenance and same-agent conformance review;
+refresh all ten checks and inspect both themes on desktop/mobile before install.

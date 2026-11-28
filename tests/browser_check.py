@@ -64,9 +64,58 @@ def main():
                     if js("document.getElementById('stats')?.textContent") == '3 captures · 1 connections': break
                     time.sleep(.1)
                 else: raise AssertionError('Graph did not render')
-                assert js("document.querySelectorAll('#graph g').length") == 3
-                assert js("document.querySelectorAll('#graph line[marker-end]').length") == 1
+                def theme(value):
+                    js("document.getElementById('theme').value=" + json.dumps(value) + ";document.getElementById('theme').dispatchEvent(new Event('change'))")
+                    assert js("document.documentElement.dataset.theme") == value
+                def wait_theme(value):
+                    for _ in range(50):
+                        if js("document.documentElement.dataset.theme") == value: return
+                        time.sleep(.02)
+                    raise AssertionError('System theme did not become ' + value)
+                # Emulate system appearance with no explicit browser preference.
+                call('Emulation.setEmulatedMedia', features=[dict(name='prefers-color-scheme', value='dark')])
+                wait_theme('dark')
+                call('Emulation.setEmulatedMedia', features=[dict(name='prefers-color-scheme', value='light')])
+                wait_theme('light')
+                assert js("(async()=>{await document.fonts.ready;return document.fonts.check('14px Inter') && document.fonts.check('20px \"Source Serif 4\"')})()")
+                assert js("getComputedStyle(document.body).fontFamily").startswith('Inter')
+                assert 'Source Serif 4' in js("getComputedStyle(document.querySelector('h1')).fontFamily")
+                assert js("document.querySelectorAll('#graph g[role=button]').length") == 3
+                assert js("document.querySelectorAll('#graph path[marker-end]').length") == 1
+                assert js("new Set([...document.querySelectorAll('#graph g[role=button]')].map(n=>n.dataset.depth)).size") == 3
+                before = js("document.querySelector('#graph g[role=button]').getAttribute('transform')")
+                js("document.getElementById('graph').dispatchEvent(new KeyboardEvent('keydown',{key:'ArrowRight',bubbles:true}))")
+                assert js("document.querySelector('#graph g[role=button]').getAttribute('transform')") != before
+                js("document.getElementById('zoom-in').click()")
+                assert js('camera.zoom') == 1.2
+                js("document.getElementById('fit').click()")
+                assert js('camera.zoom') == 1
+                bounds = js("(()=>{const r=document.getElementById('graph').getBoundingClientRect();return {x:r.x+30,y:r.y+30}})()")
+                x, y = bounds['x'], bounds['y']
+                yaw = js('camera.yaw')
+                call('Input.dispatchMouseEvent', type='mousePressed', x=x, y=y, button='left', clickCount=1)
+                call('Input.dispatchMouseEvent', type='mouseMoved', x=x+50, y=y+25, button='left', buttons=1)
+                call('Input.dispatchMouseEvent', type='mouseReleased', x=x+50, y=y+25, button='left', clickCount=1)
+                assert js('camera.yaw') != yaw, 'Drag must orbit'
+                call('Input.dispatchMouseEvent', type='mousePressed', x=x, y=y, button='left', clickCount=1, modifiers=8)
+                call('Input.dispatchMouseEvent', type='mouseMoved', x=x+30, y=y+15, button='left', buttons=1, modifiers=8)
+                call('Input.dispatchMouseEvent', type='mouseReleased', x=x+30, y=y+15, button='left', clickCount=1, modifiers=8)
+                assert js('camera.x') == 30, 'Shift drag must pan'
+                call('Input.dispatchMouseEvent', type='mouseWheel', x=x, y=y, deltaX=0, deltaY=-80)
+                for _ in range(30):
+                    if js('camera.zoom') > 1: break
+                    time.sleep(.05)
+                else: raise AssertionError('Wheel must zoom')
+                js("document.getElementById('fit').click()")
+                js("document.getElementById('rotate').click()")
+                initial_yaw = js('camera.yaw')
+                time.sleep(.15)
+                assert js('camera.yaw') != initial_yaw
+                js("document.getElementById('rotate').click()")
+                assert js("document.getElementById('rotate').getAttribute('aria-pressed')") == 'false'
                 js("document.querySelector('#results button').click()")
+                assert js("document.querySelector('#results button').getAttribute('aria-pressed')") == 'true'
+
                 assert js("document.querySelector('#detail h2').textContent")
                 assert js("document.querySelector('#detail a').textContent") == 'Open Markdown source'
                 assert js("(async()=>{const r=await fetch(document.querySelector('#detail a').href);return (await r.text())===document.querySelector('#detail pre').textContent})()")
@@ -78,6 +127,15 @@ def main():
                 assert js("document.querySelector('#detail pre').textContent") == '# Revised Markdown\nUniqueFileContent'
                 js("document.getElementById('query').value='';load()")
                 assert js("document.querySelectorAll('#results script').length") == 0
+                js("document.querySelector('#results button').click()")
+                state=js("JSON.stringify([selected,camera,document.getElementById('query').value,document.getElementById('detail').textContent])")
+                theme('dark')
+                assert js("getComputedStyle(document.body).backgroundColor") in ('rgba(0, 0, 0, 0)', 'rgb(34, 38, 41)')
+                assert js("getComputedStyle(document.documentElement).backgroundColor") == 'rgb(34, 38, 41)'
+                assert js("JSON.stringify([selected,camera,document.getElementById('query').value,document.getElementById('detail').textContent])") == state
+                (output / 'viewer-desktop-dark.png').write_bytes(base64.b64decode(call('Page.captureScreenshot', format='png')['data']))
+                theme('light')
+                assert js("getComputedStyle(document.documentElement).backgroundColor") == 'rgb(233, 231, 226)'
                 desktop = call('Page.captureScreenshot', format='png')['data']
                 (output / 'viewer-desktop.png').write_bytes(base64.b64decode(desktop))
                 js("document.getElementById('relation').value='supports';load()")
@@ -93,10 +151,27 @@ def main():
                     time.sleep(.1)
                 else: raise AssertionError('Reset did not reload the graph')
                 call('Emulation.setDeviceMetricsOverride', width=390, height=844, deviceScaleFactor=1, mobile=True)
+                js('draw()')
+                assert js("document.getElementById('graph').viewBox.baseVal.width < 400")
+                assert js("[...document.querySelectorAll('#graph g[role=button]')].every(n=>Number(n.getAttribute('opacity'))>=0.7)")
                 assert js('document.documentElement.scrollWidth <= window.innerWidth'), 'Mobile viewport overflows'
                 mobile = call('Page.captureScreenshot', format='png')['data']
                 (output / 'viewer-mobile.png').write_bytes(base64.b64decode(mobile))
-                print('Chrome integration passed: graph, Markdown file edits/details/source link, literal text, combined filters, empty state and mobile width.')
+                theme('dark')
+                assert js('document.documentElement.scrollWidth <= window.innerWidth')
+                (output / 'viewer-mobile-dark.png').write_bytes(base64.b64decode(call('Page.captureScreenshot', format='png')['data']))
+                js('window.themeReloadMarker=true')
+                call('Page.reload')
+                for _ in range(100):
+                    if not js('window.themeReloadMarker') and js("document.getElementById('stats')?.textContent") == '3 captures · 1 connections' and js("document.documentElement.dataset.theme") == 'dark': break
+                    time.sleep(.1)
+                else: raise AssertionError('Dark theme did not persist after reload')
+                # A saved choice overrides later system appearance changes.
+                call('Emulation.setEmulatedMedia', features=[dict(name='prefers-color-scheme', value='dark')])
+                call('Emulation.setEmulatedMedia', features=[dict(name='prefers-color-scheme', value='light')])
+                assert js("document.documentElement.dataset.theme") == 'dark'
+                theme('light')
+                print('Chrome integration passed: white/dark themes, system appearance, reload persistence, local fonts, preserved state, 3D depth, pointer orbit/pan, wheel/keyboard zoom, fit/auto-rotate, selection, graph, Markdown file edits/details/source link, literal text, combined filters, empty state and mobile width.')
             finally:
                 if ws: ws.close()
                 browser.terminate()

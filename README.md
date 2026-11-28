@@ -10,7 +10,10 @@ Invoke the skill as `$mymem` and describe what you want to save, recall or explo
 It can capture selected discussions, files and fetched sources; search notes with
 source references; suggest connections; propose new types and relations for your
 approval; export and import complete ZIP archives with duplicate review; and open
-a local read-only graph viewer.
+a local read-only 3D graph explorer with search. The Theme selector switches
+between a shaded warm light theme and a soft charcoal dark theme, remembering
+your choice. Inter interface text and Source Serif 4 reading text are bundled
+for offline use.
 
 The skill uses the following CLI commands. Run them from this checkout or use the
 installed skill's absolute `scripts/kb` path.
@@ -41,7 +44,10 @@ Import previews show content for semantic duplicate review before approval;
 approved imports preserve distinct note IDs and provenance. The skill guides
 review and prepares the required review file.
 
-The viewer runs at `http://127.0.0.1:8765`. See the [skill instructions](skills/mymem/SKILL.md)
+The viewer runs at `http://127.0.0.1:8765`. Drag to orbit, Shift + drag to pan,
+scroll to zoom, or use the camera buttons and arrow keys. Search by text, type
+and relation; select a node or result to focus its connections and read its source.
+All rendering stays local and works offline. See the [skill instructions](skills/mymem/SKILL.md)
 and [command reference](skills/mymem/references/commands.md) for full usage.
 
 ## Ontology

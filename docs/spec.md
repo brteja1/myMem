@@ -31,7 +31,19 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
   an append-only vocabulary event history; no fixed enum in capture/search.
 - R7: A loopback-only read-only viewer displays nodes/edges, text/type/relation
   filters, Markdown-backed details, a Markdown source link, provenance and
-  proposals. No external assets or remote upload. Source content remains inert.
+  proposals. Show a perspective 3D graph with distinct XYZ positions, depth
+  ordering, type colors, directed arrows (including self-links), pointer orbit,
+  Shift-drag pan, wheel/button zoom, keyboard camera controls, opt-in auto rotation
+  and Fit. Graph and result selection focus a capture, highlight its neighborhood
+  and expose incoming/outgoing links. Search keeps existing server-side lexical
+  filtering and result ordering; only the latest request may update the view.
+  Reset clears filters and selection; empty results clear old details. Responsive
+  projection retains readable labels on narrow screens. Light and dark themes
+  use softly shaded neutral surfaces and readable subdued text, local Inter
+  interface text and Source Serif 4 headings and reading text. A labeled theme selector preserves graph/search/camera state;
+  explicit browser-local preference persists across reload, otherwise follow the
+  system appearance (light if unavailable). Storage failure must not block use.
+  No runtime remote assets or remote upload. Source content remains inert.
 - R8: Ship the myMem skill as `skills/mymem` with name `mymem`, portable
   SKILL.md, agent adapters, CLI, installation and usage docs. Preserve existing
   config paths and capture data when renaming the skill; the authorized schema-3 upgrade changes identifier prefixes as specified below.

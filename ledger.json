@@ -188,6 +188,31 @@
       "id": "A44",
       "path": "tests/test_archive.py",
       "role": "checker"
+    },
+    {
+      "id": "A45",
+      "path": "web/fonts/Inter.ttf",
+      "role": "implementation"
+    },
+    {
+      "id": "A46",
+      "path": "web/fonts/SourceSerif4.ttf",
+      "role": "implementation"
+    },
+    {
+      "id": "A47",
+      "path": "web/fonts/Inter-OFL.txt",
+      "role": "release"
+    },
+    {
+      "id": "A48",
+      "path": "web/fonts/SourceSerif4-OFL.txt",
+      "role": "release"
+    },
+    {
+      "id": "A49",
+      "path": "web/fonts/README.md",
+      "role": "release"
     }
   ],
   "requirements": [
@@ -265,14 +290,14 @@
     },
     {
       "id": "R7",
-      "statement": "Loopback-only read-only viewer displays filtered graph, Markdown-backed details and source links, provenance and proposals.",
+      "statement": "Loopback-only offline read-only 3D graph explorer with perspective, depth, camera controls, lexical search/filters, focus/neighbors, Markdown details, provenance and proposals. Softly shaded light/dark themes with persistent local preference, system default and bundled Inter/Source Serif 4 typography.",
       "origin": "human",
       "source": "A15",
       "locator": "R7",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "Reviewed against the authorized scope; concrete defaults and boundaries are agent design choices recorded in spec.md."
+        "rationale": "User requested a 3D knowledge graph with search on 2026-11-28; local perspective SVG implementation and interaction details are agent design choices reviewed against R7. User requested simple white/dark themes and reference-like fonts on 2026-11-28; exact palette, local font bundling and preference behavior are agent choices. User refined the palette request to reduce brightness; warm light neutrals and soft charcoal with subdued text are agent-selected colors."
       }
     },
     {
@@ -375,7 +400,12 @@
         "A34",
         "A35",
         "A43",
-        "A44"
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49"
       ],
       "dependsOn": [],
       "assumptions": [
@@ -440,7 +470,7 @@
     },
     {
       "id": "O2",
-      "statement": "Local read-only graph viewer exposes filtered graph and source details.",
+      "statement": "Local read-only 3D graph explorer exposes filtered graph, camera navigation, selected neighborhoods and source details. Switchable white/dark appearance and offline typography.",
       "requirements": [
         "R7"
       ],
@@ -481,7 +511,12 @@
         "A34",
         "A35",
         "A43",
-        "A44"
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49"
       ],
       "dependsOn": [
         "O1"
@@ -523,7 +558,7 @@
             "node",
             "tests/test_viewer.cjs"
           ],
-          "scope": "Minimal DOM fixture, not browser rendering."
+          "scope": "DOM fixture: inert content, source link, filters/reset/empty/error, XYZ depth, keyboard orbit, zoom bounds, selection, self-link and latest-request-wins. Not browser rendering. Theme default/system changes, saved/invalid preference and blocked storage."
         },
         {
           "id": "live-http",
@@ -542,7 +577,7 @@
             "python3",
             "tests/browser_check.py"
           ],
-          "scope": "Actual Chrome desktop/mobile graph, arrows, Markdown details and source link, file edits reflected in search, literal data, combined filters, empty/reset states and mobile width."
+          "scope": "Chrome desktop/mobile: XYZ depth, pointer orbit/pan, wheel/keyboard/button zoom, fit, auto-rotate, selection, directed arrows, Markdown details/source, file edit search, inert data, filters/empty/reset and responsive label viewport. White/dark desktop/mobile screenshots, state preservation, local font load and reload persistence with system override."
         }
       ]
     },
@@ -591,7 +626,12 @@
         "A34",
         "A35",
         "A43",
-        "A44"
+        "A44",
+        "A45",
+        "A46",
+        "A47",
+        "A48",
+        "A49"
       ],
       "dependsOn": [
         "O1"

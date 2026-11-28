@@ -120,5 +120,47 @@
       "Shared identifier metadata/history divergence fails closed and requires manual resolution; import does not reconcile divergent histories.",
       "Atomic graph publication can leave orphan note files if interrupted. Filesystem access is trusted; locks coordinate application writers, not unsynchronized manual edits."
     ]
+  },
+  "graph3DReview": {
+    "date": "2026-11-28",
+    "reviewer": "implementing agent; same-agent conformance review",
+    "scope": "R7/O2 3D explorer; R3/R6/R8 compatibility",
+    "skills": [
+      "/linuxdev/github/mathematical-abstractions/ai/skills/spec-driven-development/SKILL.md",
+      "/linuxdev/github/mathematical-abstractions/ai/skills/implementation-conformance/SKILL.md"
+    ],
+    "findings": [
+      "XYZ positions, perspective and far-to-near SVG nodes are presentation state; stable capture IDs and accepted directed edges stay authoritative. No backend, dependency pin or remote assets changed.",
+      "Text/type/relation search retains server lexical behavior; monotonic request sequence ignores stale responses. Reset and empty results clear stale details.",
+      "Selection centers a capture and exposes directed neighbors; source content uses textContent, safe source URL construction and the existing read-only server CSP.",
+      "Camera inputs include drag, Shift-drag, wheel, buttons, keyboard and opt-in animation; resize retains pixel-sized labels and node focus is restored after depth sorting.",
+      "Minimal DOM fixture extended for depth, keyboard camera, zoom bounds, selection, self-links and request races. Chrome integration covers actual pointer/wheel inputs, keyboard/buttons, animation, desktop/mobile, filters and Markdown content."
+    ],
+    "limitations": [
+      "Same-agent review and finite tests; no formal geometry proof, independent review or large-graph performance benchmark.",
+      "Layout distributes nodes on a sphere; proximity is a visual layout choice, not semantic similarity.",
+      "Chrome verified; other browser engines and multi-touch pinch gestures are not verified."
+    ]
+  },
+  "themeReview": {
+    "date": "2026-11-28",
+    "reviewer": "implementing agent; same-agent conformance review",
+    "scope": "R7/O2 appearance and R8 portable font packaging",
+    "skills": [
+      "/linuxdev/github/mathematical-abstractions/ai/skills/spec-driven-development/SKILL.md",
+      "/linuxdev/github/mathematical-abstractions/ai/skills/implementation-conformance/SKILL.md"
+    ],
+    "findings": [
+      "Theme controls update only root CSS variables and browser-local preference; graph/filter/camera state remains intact. Invalid preference falls back to system; unavailable storage is caught. System changes apply until an explicit choice.",
+      "Flat neutral surfaces replace radial gradient and colored UI backgrounds. SVG edges, arrows, labels and selection follow theme tokens; node type colors are restrained and shared.",
+      "Official unmodified Inter and Source Serif 4 fonts plus OFL licenses are bundled and copied by existing recursive installer. Explicit HTTP font routes retain loopback/origin checks and self-only CSP.",
+      "Existing DOM/Chrome/HTTP checks cover appearance, persistence, system default, blocked storage, font bytes/MIME/loading, mobile width and graph state retention. No ONTFS or research data changes.",
+      "Screenshot review found depth fade coupled to viewport fit; opacity now depends on depth alone with a 0.7 floor, preserving readable mobile labels in either theme. Chrome asserts that bound without a selected node.",
+      "User requested less brightness: light now uses warm gray page #e9e7e2 and panel #f1efe9 with #303530 text; dark uses charcoal #222629/#292e31 with subdued #d9dedf text and muted blue-gray links. The label is Light; stored preference values are preserved. Existing browser color expectations updated; no new behavioral tests needed for palette-only work."
+    ],
+    "limitations": [
+      "Same-agent review and finite Chrome/DOM scenarios; no independent review, other-engine coverage or exhaustive color vision/accessibility audit.",
+      "Bundled fonts cover their upstream glyph sets; system fallback supplies unsupported characters. LocalStorage persistence depends on browser support/policy."
+    ]
   }
 }

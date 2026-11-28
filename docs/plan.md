@@ -106,3 +106,46 @@ R11 and compatibility; CLI/skill/commands expose the reviewed workflow.
 R8/R11 README delivery: retain the concise overview and show ZIP preview for an
 explicit destination plus reviewed apply. Use spec-driven-development verification
 maintenance, refresh affected O1-O3 checks, then commit and push the archive work.
+
+## 3D knowledge explorer (2026-11-28)
+
+Plan reviewed before implementation by implementing agent. R7/O2 extends the
+existing viewer while preserving R3 filtering, R6 accepted-edge semantics and
+R8 offline packaging. Apply spec-driven-development and verification maintenance;
+finish with implementation-conformance assurance review.
+1. Replace concentric rings with deterministic XYZ positions, perspective
+   projection, depth ordering and pointer/keyboard orbit, pan and zoom. Keep SVG
+   rendering local, with no external graphics dependency or WebGL prerequisite.
+2. Add a dark explorer shell, type legend, view controls, selection/neighborhood
+   emphasis and camera focus from graph or keyboard-accessible capture results.
+   Preserve server-side text/type/relation filters, details, source and proposals.
+3. Extend DOM and real Chrome checks for depth, camera input, selection, directed
+   and self edges, race handling, empty/reset states and narrow screens.
+4. Update R7, review and ledger scopes; run impact, all declared checks through
+   the assurance runner and final admission. No ONTFS or stored research edits.
+Dependencies: 2 follows 1; 3 follows 1/2; final evidence follows all tracked edits.
+The existing RDFGraph mapping covers nodes and asserted directed edges. Camera
+coordinates are presentation state, not graph data or a mathematical claim.
+
+## Viewer themes (2026-11-28)
+
+R7/O2, R8 packaging: reviewed implementation plan before changes.
+1. Bundle Inter and Source Serif 4 Latin fonts with OFL licenses, inspired by
+   the reference site's observed pairing. Serve through explicit local routes.
+2. Add a labeled light/dark switch; remember explicit preference in localStorage,
+   otherwise follow system appearance. Storage failures must not block the graph.
+3. Use flat white/charcoal surfaces and shared CSS variables for UI and SVG
+   strokes, labels and selection. Theme changes preserve graph/camera/filter state.
+4. Verify switching, reload persistence, system default and storage failure;
+   inspect desktop/mobile screenshots in both themes. Update spec/review/ledger,
+   refresh all checks and install the skill. Steps 2/3 depend on 1; 4 follows all.
+No research or ONTFS changes; no new mathematical claims or catalog mappings.
+
+### Softer palette refinement (2026-11-28)
+
+R7/O2: user finds pure white too bright. Before editing, reviewed a small
+appearance-only increment: replace light surfaces with warm shaded neutrals,
+use soft charcoal and subdued text for dark, and label the selector Light/Dark.
+Keep the stored light/dark values. Update existing browser color expectations,
+review desktop/mobile screenshots and refresh all ten required checks because
+the dependency graph is incomplete. No new behavior tests or math mappings.
