@@ -336,6 +336,52 @@ class Store:
             self.db.is_dirty = True
         return {'id': proposal, 'status': 'accepted' if accept else 'rejected'}
 
+    def add_edge(self, subject, relation, target, reason, reviewer):
+        """Explicit browser approval, atomically persisted with its audit record."""
+        if not reason.strip() or not reviewer.strip():
+            raise ValueError('Reason and reviewer are required')
+        with self.db.transaction():
+            source, destination = self._node(subject), self._node(target)
+            if not self._exists('relation', relation):
+                raise ValueError('Unknown relation; approve vocabulary first')
+            predicate = term('relation', relation)
+            if (source, predicate, destination) in self.g:
+                raise ValueError('This directed edge already exists')
+            proposal = self._proposal('link', subject=subject, relation=relation,
+                                      target=target, reason=reason)
+            p = URIRef(proposal)
+            self.g.add((source, predicate, destination))
+            self.g.set((p, KB.status, Literal('accepted')))
+            self.g.add((p, KB.reviewer, Literal(reviewer)))
+            self.g.add((p, KB.decided, Literal(now(), datatype=XSD.dateTime)))
+            self.db.is_dirty = True
+        return {'id': proposal, 'status': 'accepted'}
+
+    def delete_node(self, node, reviewer):
+        """Remove from active graph; preserve Markdown, metadata and audit history."""
+        if not reviewer.strip():
+            raise ValueError('Reviewer is required')
+        with self.db.transaction():
+            n = self._node(node)
+            for relation in self.vocabulary('relation'):
+                predicate = term('relation', relation['name'])
+                self.g.remove((n, predicate, None))
+                self.g.remove((None, predicate, n))
+            stamp = Literal(now(), datatype=XSD.dateTime)
+            for proposal in self.proposals():
+                if node in [proposal.get(k) for k in ('subject', 'target', 'node')]:
+                    p = URIRef(proposal['id'])
+                    self.g.set((p, KB.status, Literal('rejected')))
+                    self.g.add((p, KB.reviewer, Literal(reviewer)))
+                    self.g.add((p, KB.decided, stamp))
+                    self.g.add((p, KB.resolutionReason, Literal('Referenced capture deleted')))
+            self.g.remove((n, RDF.type, KB.Capture))
+            self.g.add((n, RDF.type, KB.DeletedCapture))
+            self.g.add((n, KB.deleted, stamp))
+            self.g.add((n, KB.reviewer, Literal(reviewer)))
+            self.db.is_dirty = True
+        return {'id': node, 'status': 'deleted'}
+
     def export(self, query='', node_type='', relation=''):
         nodes = self.search(query, node_type, relation, limit=1000000)
         ids = {n['id'] for n in nodes}

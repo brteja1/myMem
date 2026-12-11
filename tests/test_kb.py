@@ -312,7 +312,7 @@ class KBTests(unittest.TestCase):
             self.assertIn("script-src 'self'", r.headers['Content-Security-Policy'])
         for request, code in [(Request(url + '/', headers={'Host': 'evil.example'}), 403),
                               (Request(url + '/', headers={'Origin': 'https://evil.example'}), 403),
-                              (Request(url + '/api/graph', method='POST'), 501),
+                              (Request(url + '/api/graph', method='POST'), 404),
                               (Request(url + '/../../dependency-lock.json'), 404)]:
             with self.assertRaises(HTTPError) as e: urlopen(request)
             self.assertEqual(e.exception.code, code)
@@ -344,7 +344,7 @@ class KBTests(unittest.TestCase):
         self.assertEqual(json.loads(request('/api/graph?q=zzzz')[1])['nodes'], [])
         self.assertIn(b"script-src 'self'", request()[0])
         for path, method, headers, status in [('/', 'GET', 'Origin: https://evil.example\r\n', b'403'),
-                                              ('/api/graph', 'POST', '', b'501'),
+                                              ('/api/graph', 'POST', '', b'404'),
                                               ('/../../dependency-lock.json', 'GET', '', b'404')]:
             self.assertIn(status, request(path, method, headers)[0])
         for path in ['/app.js', '/style.css', '/fonts/Inter.ttf', '/fonts/SourceSerif4.ttf']:
@@ -354,6 +354,69 @@ class KBTests(unittest.TestCase):
                 self.assertIn(b'font/ttf', head)
                 self.assertTrue(body.startswith(b'\x00\x01\x00\x00'))
         self.assertIn(b'404', request('/fonts/../app.js')[0])
+
+    def test_graph_editing_and_tombstone(self):
+        """R5/R6/R7: RDFGraph insert/contains; exact active membership, finite deletion contract."""
+        from mykb.store import KB, term
+        from rdflib import Literal, URIRef
+        from rdflib.namespace import RDF
+        a = self.capture()['node']
+        b = self.capture()['node']
+        store = Store(self.path)
+        result = store.add_edge(a['id'], 'supports', b['id'], 'Evidence', 'Alice')
+        store.add_edge(b['id'], 'supports', a['id'], 'Reverse evidence', 'Alice')
+        store.add_edge(a['id'], 'supports', a['id'], 'Self evidence', 'Alice')
+        with self.assertRaises(ValueError):
+            store.add_edge(a['id'], 'supports', b['id'], 'duplicate', 'Alice')
+        pending = store.propose_link(b['id'], 'related-to', a['id'], 'Candidate')
+        before = (self.path / a['content_file']).read_bytes()
+        store.delete_node(a['id'], 'Alice')
+        fresh = Store(self.path)
+        self.assertEqual(fresh.edges(), [])
+        self.assertEqual([n['id'] for n in fresh.search()], [b['id']])
+        with self.assertRaises(ValueError): fresh.get(a['id'])
+        with self.assertRaises(ValueError): fresh.delete_node(a['id'], 'Alice')
+        with self.assertRaises(ValueError): fresh.add_edge(b['id'], 'supports', a['id'], 'bad', 'Alice')
+        self.assertEqual((self.path / a['content_file']).read_bytes(), before)
+        self.assertIn((URIRef(a['id']), RDF.type, KB.DeletedCapture), fresh.g)
+        self.assertEqual(fresh.value(URIRef(a['id']), KB.reviewer), 'Alice')
+        history = {p['id']:p for p in fresh.proposals('')}
+        self.assertEqual(history[result['id']]['status'], 'accepted')
+        self.assertEqual(history[pending]['status'], 'rejected')
+        self.assertTrue(fresh.vocabulary('relation'))
+
+    def test_http_graph_writes_in_memory(self):
+        """R7: real parser, token/origin/content validation and persisted writes without sockets."""
+        from types import SimpleNamespace
+        a, b = self.capture()['node'], self.capture()['node']
+        handler = handler_for(self.path)
+        class Connection:
+            def __init__(self, request):
+                self.input, self.output = io.BytesIO(request), io.BytesIO()
+            def makefile(self, mode, *args): return self.input
+            def sendall(self, data): self.output.write(data)
+        def request(path, payload=None, token='', origin='', raw=None, mime='application/json'):
+            body = (json.dumps(payload).encode() if raw is None else raw) if payload is not None or raw is not None else b''
+            method = 'POST' if payload is not None or raw is not None else 'GET'
+            headers = f'Host: localhost:8765\r\nContent-Type: {mime}\r\nContent-Length: {len(body)}\r\nX-MyMem-Token: {token}\r\n'
+            if origin: headers += f'Origin: {origin}\r\n'
+            conn = Connection(f'{method} {path} HTTP/1.0\r\n{headers}\r\n'.encode()+body)
+            handler(conn, ('127.0.0.1',1), SimpleNamespace(server_port=8765))
+            return conn.output.getvalue().split(b'\r\n\r\n',1)
+        token = json.loads(request('/api/graph')[1])['mutationToken']
+        edge = dict(subject=a['id'], relation='supports', target=b['id'], reason='Evidence', reviewer='Browser user')
+        self.assertIn(b'403', request('/api/edges',edge)[0])
+        self.assertIn(b'403', request('/api/edges',edge,token,origin='https://evil.example')[0])
+        self.assertIn(b'415', request('/api/edges',edge,token,mime='text/plain')[0])
+        for invalid in [[], dict(edge, target='missing'), dict(edge, relation='unknown'), dict(edge, reviewer=''), dict(edge, reason=3)]:
+            self.assertIn(b'400', request('/api/edges',invalid,token)[0])
+        self.assertIn(b'400', request('/api/edges',token=token,raw=b'{')[0])
+        self.assertEqual(Store(self.path).edges(), [])
+        self.assertIn(b'200', request('/api/edges',edge,token)[0])
+        self.assertEqual(len(Store(self.path).edges()),1)
+        self.assertIn(b'200', request('/api/nodes/delete',dict(node=a['id'],reviewer='Alice'),token)[0])
+        self.assertEqual(Store(self.path).edges(),[])
+        self.assertIn(b'404', request('/api/content?id='+a['id'])[0])
 
     def test_concurrent_capture_preserves_all_writes(self):
         """R6/R10: ONTFS cross-process transaction prevents lost updates."""

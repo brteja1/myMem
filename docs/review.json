@@ -213,5 +213,26 @@
     "limitations": [
       "Verification uses temporary directories and a trusted filesystem. Keep user data outside the standalone bundle."
     ]
+  },
+  "graphEditingReview": {
+    "date": "2026-12-11",
+    "reviewer": "implementing agent; same-agent conformance review",
+    "scope": "R5/R6/R7, O1/O2; requirement and reverse traceability",
+    "skills": [
+      "mymem",
+      "spec-driven-development",
+      "implementation-conformance"
+    ],
+    "findings": [
+      "Read-only R7 guarantee withdrawn for explicit user actions; automatic proposals still require approval. Browser submission records accepted proposal with reason/reviewer.",
+      "Store validates active endpoints and known vocabulary under one ONTFS transaction; duplicate edges fail. Deletion tombstones active capture, removes approved incident edges and rejects pending references; resolved history, metadata, Markdown, vocabulary and unrelated RDF remain.",
+      "Exact POST routes enforce Host/Origin, per-handler token, JSON, bounded body and exact string fields. UI uses inert text, current filtered targets, delete confirmation, global in-flight guard, errors and graph reload.",
+      "Tests map RDFGraph insert/contains to finite persisted edge assertions; deletion is explicitly scoped software behavior. DOM and Chrome verify actual edit controls using temporary data."
+    ],
+    "limitations": [
+      "Same-agent review and finite tests, no formal proof or security certification. Reviewer is user-supplied provenance, not authenticated identity.",
+      "Deletion is active-graph removal; retained files/history can be exported. No erasure or restoration UI. Targets follow current filters.",
+      "Current evidence admission depends on runner receipts; unavailable environment/dependency checks are reported explicitly."
+    ]
   }
 }

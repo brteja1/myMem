@@ -19,6 +19,7 @@ let autoRotate = false, lastFrame = 0, drag = null, moved = false;
 function el(tag, text, parent) {const e=document.createElement(tag);e.textContent=text;if(parent)parent.append(e);return e;}
 function svg(tag, attrs, parent) {const e=document.createElementNS(NS,tag);for(const [k,v] of Object.entries(attrs))e.setAttribute(k,v);parent.append(e);return e;}
 function color(n) {return colors[Math.max(0,data.types.findIndex(t=>t.name===n.type))%colors.length];}
+let mutationPending = false;
 function detail(n) {
   const d=$('detail');d.replaceChildren();el('h2',n.title,d);el('p',n.type,d);el('pre',n.content,d);
   if(n.content_file){const a=el('a','Open Markdown source',d);a.setAttribute('href','/api/content?'+new URLSearchParams({id:n.id}));a.setAttribute('target','_blank');a.setAttribute('rel','noopener');}
@@ -26,6 +27,32 @@ function detail(n) {
   const edges=data.edges.filter(e=>e.source===n.id||e.target===n.id);
   el('h3',`Connections (${edges.length})`,d);
   for(const e of edges){const outgoing=e.source===n.id,other=data.nodes.find(x=>x.id===(outgoing?e.target:e.source));if(!other)continue;const b=el('button',`${outgoing?'→':'←'} ${e.relation} · ${other.title}`,d);b.className='connection';b.onclick=()=>select(other.id);}
+  editControls(n,d);
+}
+function editControls(n, parent) {
+  el('h3','Edit graph',parent);
+  const field=(title,tag='input')=>{const label=el('label',title,parent),input=el(tag,'',label);input.setAttribute('aria-label',title);return input;};
+  const reviewer=field('Reviewer');reviewer.value='';
+  const relation=field('Relation','select');for(const r of data.relations)relation.add(new Option(r.name,r.name));
+  const target=field('Target capture','select');for(const node of data.nodes)target.add(new Option(node.title,node.id));
+  el('p','Direction: this capture → target. Targets follow the current filters.',parent);
+  const reason=field('Reason');
+  const add=el('button','Add edge',parent),remove=el('button','Delete node',parent);
+  add.id='add-edge';remove.id='delete-node';
+  const status=el('p','',parent);status.setAttribute('role','status');
+  async function submit(path,body){
+    if(mutationPending)return;
+    if(!reviewer.value.trim()){status.textContent='Reviewer is required';return;}
+    mutationPending=true;add.disabled=remove.disabled=true;status.textContent='Saving…';
+    try{
+      const response=await fetch(path,{method:'POST',headers:{'Content-Type':'application/json','X-MyMem-Token':data.mutationToken},body:JSON.stringify({...body,reviewer:reviewer.value})});
+      const result=await response.json();if(!response.ok)throw Error(result.error||'Unable to update graph');
+      await load();
+    }catch(error){status.textContent=error.message;}
+    finally{mutationPending=false;add.disabled=remove.disabled=false;}
+  }
+  add.onclick=()=>{if(!reason.value.trim()){status.textContent='Reason is required';return;}return submit('/api/edges',{subject:n.id,relation:relation.value,target:target.value,reason:reason.value});};
+  remove.onclick=()=>{if(!mutationPending&&confirm(`Delete “${n.title}” and its connections from the active graph? Markdown and history will be retained.`))return submit('/api/nodes/delete',{node:n.id});};
 }
 function select(id) {
   const n=data.nodes.find(n=>n.id===id);if(!n)return;

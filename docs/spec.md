@@ -39,7 +39,7 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
 - R6: ONTFS RDF is authoritative for metadata and relations; pending proposals are separate from asserted
   edges. Store arbitrary future types/relations as RDF vocabulary resources and
   an append-only vocabulary event history; no fixed enum in capture/search.
-- R7: A loopback-only read-only viewer displays nodes/edges, text/type/relation
+- R7: A loopback-only editable viewer displays nodes/edges, text/type/relation
   filters, Markdown-backed details, a Markdown source link, provenance and
   proposals. Show a perspective 3D graph with distinct XYZ positions, depth
   ordering, type colors, directed arrows (including self-links), pointer orbit,
@@ -54,6 +54,18 @@ The implementing agent reviewed this contract; this is not stakeholder validatio
   explicit browser-local preference persists across reload, otherwise follow the
   system appearance (light if unavailable). Storage failure must not block use.
   No runtime remote assets or remote upload. Source content remains inert.
+  Explicit browser submissions may add directed edges using approved vocabulary,
+  active endpoints, a reason and reviewer; submission records an accepted proposal.
+  Confirmed deletion with reviewer tombstones the selected capture, removes all
+  approved-relation incident triples (including self-links), rejects pending
+  proposals referencing it and records deletion time/reviewer. Metadata, Markdown,
+  vocabulary, unrelated RDF and resolved proposal history remain. Deleted captures
+  are absent from recall, graph and content endpoints. These are active-graph
+  deletions, not erasure of archived data. Each write is one ONTFS transaction.
+  Writes require allowed Host/Origin, JSON and a per-server secret request header;
+  invalid input fails without mutation. UI prevents repeated submissions, reports
+  failures and reloads current filters after success. Edge targets are visible
+  captures; clear filters to choose other captures.
 - R8: Ship the myMem skill as `skills/mymem` with name `mymem`, portable
   SKILL.md, agent adapters, CLI, installation and usage docs. The README presents
   capabilities through example prompts to AI agents and links the CLI reference. Preserve existing

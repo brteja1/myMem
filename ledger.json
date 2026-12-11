@@ -300,14 +300,14 @@
     },
     {
       "id": "R7",
-      "statement": "Loopback-only offline read-only 3D graph explorer with perspective, depth, camera controls, lexical search/filters, focus/neighbors, Markdown details, provenance and proposals. Softly shaded light/dark themes with persistent local preference, system default and bundled Inter/Source Serif 4 typography.",
+      "statement": "Loopback-only offline editable 3D graph explorer with perspective, depth, camera controls, lexical search/filters, focus/neighbors, Markdown details, provenance and proposals. Softly shaded light/dark themes with persistent local preference, system default and bundled Inter/Source Serif 4 typography. Explicit approved edge creation and confirmed active-node deletion with retained Markdown/history and guarded transactional HTTP writes.",
       "origin": "human",
       "source": "A15",
       "locator": "R7",
       "validation": {
         "status": "accepted",
         "reviewer": "implementing agent; interpretation of user brief, no independent stakeholder validation",
-        "rationale": "User requested a 3D knowledge graph with search on 2026-11-28; local perspective SVG implementation and interaction details are agent design choices reviewed against R7. User requested simple white/dark themes and reference-like fonts on 2026-11-28; exact palette, local font bundling and preference behavior are agent choices. User refined the palette request to reduce brightness; warm light neutrals and soft charcoal with subdued text are agent-selected colors."
+        "rationale": "User requested a 3D knowledge graph with search on 2026-11-28; local perspective SVG implementation and interaction details are agent design choices reviewed against R7. User requested simple white/dark themes and reference-like fonts on 2026-11-28; exact palette, local font bundling and preference behavior are agent choices. User refined the palette request to reduce brightness; warm light neutrals and soft charcoal with subdued text are agent-selected colors. User requested node deletion and edge creation on 2026-12-11; explicit browser submission is approval. Tombstones and filtered targets are documented design choices."
       }
     },
     {
@@ -362,7 +362,7 @@
   "obligations": [
     {
       "id": "O1",
-      "statement": "Capture, recall and additive ontology follow the resolved software contract.",
+      "statement": "Capture, recall, approved graph editing and additive vocabulary follow the resolved software contract.",
       "requirements": [
         "R1",
         "R2",
@@ -371,7 +371,8 @@
         "R5",
         "R6",
         "R10",
-        "R11"
+        "R11",
+        "R7"
       ],
       "artifacts": [
         "A1",
@@ -429,7 +430,7 @@
           "mapping": {
             "carrier": "Finite set of RDF triples in the canonical ONTFS rdflib graph.",
             "equality": "Exact RDF term identity and triple membership; graph roundtrip and shared blank structures compared by isomorphism fixing IRIs/literals.",
-            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance. Archive import uses RDFGraph-insert/contains and RDFGraph-isomorphic for preservation and shared resource definition checks; scoped blank nodes prevent aliasing.",
+            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance. Archive import uses RDFGraph-insert/contains and RDFGraph-isomorphic for preservation and shared resource definition checks; scoped blank nodes prevent aliasing. Explicit edge submission records accepted review; active capture tombstone and approved incident triple removal are software contracts using exact term identity; no catalog deletion theorem claimed.",
             "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
             "scope": "Software contract instances for R1-R11; tests inspect finite cases, not semantic duplicate equivalence.",
             "limitations": "No entailment, SHACL conformance, ontology consistency or universal proof."
@@ -464,7 +465,7 @@
             "tests",
             "-v"
           ],
-          "scope": "Twenty-six scenarios including ZIP roundtrip, semantic review, stale snapshots and races, conflicting resources/files, unsafe/corrupt inputs, failure/retry, installed CLI, Makefile install/refresh and guarded uninstall with optional backup, namespace migration and HTTP."
+          "scope": "Twenty-six scenarios including ZIP roundtrip, semantic review, stale snapshots and races, conflicting resources/files, unsafe/corrupt inputs, failure/retry, installed CLI, Makefile install/refresh and guarded uninstall with optional backup, namespace migration and HTTP. Browser graph-edit persistence, tombstones, rejected pending references, retained files/history, exact HTTP validation and write isolation."
         },
         {
           "id": "review",
@@ -482,7 +483,7 @@
     },
     {
       "id": "O2",
-      "statement": "Local read-only 3D graph explorer exposes filtered graph, camera navigation, selected neighborhoods and source details. Switchable white/dark appearance and offline typography.",
+      "statement": "Local editable 3D graph explorer exposes filtered graph, camera navigation, selected neighborhoods and source details. Switchable white/dark appearance and offline typography. Explicit edge creation and confirmed active-node deletion, guarded local writes and inline failures.",
       "requirements": [
         "R7"
       ],
@@ -542,7 +543,7 @@
           "mapping": {
             "carrier": "Finite set of RDF triples in the canonical ONTFS rdflib graph.",
             "equality": "Exact RDF term identity and triple membership.",
-            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance.",
+            "operations": "Insert capture and vocabulary triples; reify proposals separately; add directed triple on acceptance. Explicit edge submission records accepted review; active capture tombstone and approved incident triple removal are software contracts using exact term identity; no catalog deletion theorem claimed.",
             "assumptions": "Finite in-memory graph and trusted Python/rdflib/ONTFS transaction semantics.",
             "scope": "Software contract instances for R1-R10; tests inspect finite cases.",
             "limitations": "No entailment, SHACL conformance, ontology consistency or universal proof."
@@ -570,7 +571,7 @@
             "node",
             "tests/test_viewer.cjs"
           ],
-          "scope": "DOM fixture: inert content, source link, filters/reset/empty/error, XYZ depth, keyboard orbit, zoom bounds, selection, self-link and latest-request-wins. Not browser rendering. Theme default/system changes, saved/invalid preference and blocked storage."
+          "scope": "DOM fixture: inert content, source link, filters/reset/empty/error, XYZ depth, keyboard orbit, zoom bounds, selection, self-link and latest-request-wins. Not browser rendering. Theme default/system changes, saved/invalid preference and blocked storage. Edge form direction, cancellation, errors/retry and confirmed deletion."
         },
         {
           "id": "live-http",
@@ -589,7 +590,7 @@
             "python3",
             "tests/browser_check.py"
           ],
-          "scope": "Chrome desktop/mobile: XYZ depth, pointer orbit/pan, wheel/keyboard/button zoom, fit, auto-rotate, selection, directed arrows, Markdown details/source, file edit search, inert data, filters/empty/reset and responsive label viewport. White/dark desktop/mobile screenshots, state preservation, local font load and reload persistence with system override."
+          "scope": "Chrome desktop/mobile: XYZ depth, pointer orbit/pan, wheel/keyboard/button zoom, fit, auto-rotate, selection, directed arrows, Markdown details/source, file edit search, inert data, filters/empty/reset and responsive label viewport. White/dark desktop/mobile screenshots, state preservation, local font load and reload persistence with system override. Edge form direction, cancellation, errors/retry and confirmed deletion."
         }
       ]
     },

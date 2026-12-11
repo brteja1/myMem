@@ -31,7 +31,7 @@ Invoke the skill as `$mymem` and describe what you want to save, recall or explo
 It can capture selected discussions, files and fetched sources; search notes with
 source references; suggest connections; propose new types and relations for your
 approval; export and import complete ZIP archives with duplicate review; and open
-a local read-only 3D graph explorer with search. The Theme selector switches
+a local editable 3D graph explorer with search. The Theme selector switches
 between a shaded warm light theme and a soft charcoal dark theme, remembering
 your choice. Inter interface text and Source Serif 4 reading text are bundled
 for offline use.
@@ -101,3 +101,8 @@ Python 3.10+ and rdflib 7+. Standalone skill installations bundle the ONTFS runt
 git submodule update --init --recursive
 python3 scripts/bootstrap.py --check
 ```
+
+Select a capture to add a directed edge (choose an existing relation, target,
+reason and reviewer) or delete the node after confirmation. Deletion removes it
+and its connections from the active graph; Markdown and audit history are kept.
+Clear filters to make other captures available as edge targets.

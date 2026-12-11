@@ -40,6 +40,23 @@ const settle=()=>new Promise(resolve=>setImmediate(resolve));
  assert.equal(elements.detail.children[3].textContent,'Open Markdown source');
  assert.equal(elements.detail.children[3].attrs.href,'/api/content?id=one');
  assert.equal(elements.proposals.children.length,1);
+ // R7: real control handlers, explicit direction, cancel, error and retry.
+ const edits=()=>Object.fromEntries(elements.detail.children.filter(e=>e.tag==='label').map(e=>[e.textContent,e.children[0]]));
+ const button=text=>elements.detail.children.find(e=>e.tag==='button'&&e.textContent===text);
+ let writes=[];const originalFetch=sandbox.fetch;
+ sandbox.confirm=()=>false;
+ sandbox.fetch=async(url,options)=>{if(options){writes.push({url,options});return {ok:false,json:async()=>({error:'Rejected write'})};}return originalFetch(url);};
+ let fields=edits();fields.Reviewer.value='Alice';fields.Reason.value='Evidence';fields.Relation.value='supports';fields['Target capture'].value='two';
+ await button('Delete node').onclick();assert.equal(writes.length,0);
+ await button('Add edge').onclick();assert.equal(writes[0].url,'/api/edges');
+ assert.deepEqual(JSON.parse(writes[0].options.body),{subject:'one',relation:'supports',target:'two',reason:'Evidence',reviewer:'Alice'});
+ assert.equal(elements.detail.children.at(-1).textContent,'Rejected write');
+ assert.equal(button('Add edge').disabled,false);
+ sandbox.confirm=()=>true;
+ sandbox.fetch=async(url,options)=>{if(options){writes.push({url,options});return {ok:true,json:async()=>({status:'deleted'})};}return originalFetch(url);};
+ await button('Delete node').onclick();assert.equal(writes.at(-1).url,'/api/nodes/delete');
+ sandbox.fetch=originalFetch;
+
  const groups=elements.graph.children.flatMap(c=>c.children).filter(c=>c.attrs.role==='button');
  groups.find(g=>g.attrs['aria-label']==='Second · note').onkeydown({key:'Enter',preventDefault(){},stopPropagation(){}});
  assert.equal(elements.detail.children[0].textContent,'Second');

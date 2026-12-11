@@ -171,7 +171,26 @@ def main():
                 call('Emulation.setEmulatedMedia', features=[dict(name='prefers-color-scheme', value='light')])
                 assert js("document.documentElement.dataset.theme") == 'dark'
                 theme('light')
-                print('Chrome integration passed: white/dark themes, system appearance, reload persistence, local fonts, preserved state, 3D depth, pointer orbit/pan, wheel/keyboard zoom, fit/auto-rotate, selection, graph, Markdown file edits/details/source link, literal text, combined filters, empty state and mobile width.')
+                # R5/R6/R7: actual edit controls and HTTP persistence on temporary KB only.
+                js('select('+json.dumps(first)+')')
+                js("document.querySelector('[aria-label=Reviewer]').value='Browser reviewer';document.querySelector('[aria-label=Reason]').value='Fixture evidence';document.querySelector('[aria-label=Relation]').value='refines'")
+                js("document.querySelector('[aria-label=\"Target capture\"]').value="+json.dumps(second))
+                js("document.getElementById('add-edge').onclick()")
+                assert any(e == dict(source=first,relation='refines',target=second) for e in Store(kb.path).edges())
+                js('select('+json.dumps(first)+')')
+                js("document.querySelector('[aria-label=Reviewer]').value='Browser reviewer';document.querySelector('[aria-label=Reason]').value='Duplicate';document.querySelector('[aria-label=Relation]').value='refines'")
+                js("document.querySelector('[aria-label=\"Target capture\"]').value="+json.dumps(second))
+                js("document.getElementById('add-edge').onclick()")
+                assert js("document.querySelector('#detail [role=status]').textContent") == 'This directed edge already exists'
+                assert js("document.getElementById('add-edge').disabled") is False
+                js('window.confirm=()=>false;document.getElementById("delete-node").onclick()')
+                assert len(Store(kb.path).search()) == 3
+                js('window.confirm=()=>true;document.getElementById("delete-node").onclick()')
+                assert js("document.getElementById('stats').textContent") == '2 captures · 0 connections'
+                assert Store(kb.path).edges() == []
+                assert (kb.path / node['content_file']).exists()
+                assert js("document.getElementById('detail').textContent").find('Edit graph') < 0
+                print('Chrome integration passed: edge creation, duplicate rejection, cancelled/confirmed deletion and persistence; white/dark themes, system appearance, reload persistence, local fonts, preserved state, 3D depth, pointer orbit/pan, wheel/keyboard zoom, fit/auto-rotate, selection, graph, Markdown file edits/details/source link, literal text, combined filters, empty state and mobile width.')
             finally:
                 if ws: ws.close()
                 browser.terminate()

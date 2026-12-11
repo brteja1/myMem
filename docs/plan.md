@@ -7,7 +7,7 @@ No independent reviewer or universal proof is claimed.
 2. R1/R2/R4/R5/R6: implement Markdown content plus RDF metadata store and CLI,
    retryable legacy migration, then persistence and lifecycle tests.
 3. R3: deterministic lexical recall with filters; exercise ties and empty results.
-4. R7: read-only HTTP projection and graph viewer with Markdown-backed details
+4. R7: loopback HTTP projection and graph viewer with Markdown-backed details
    and source endpoint; verify HTTP, JS behavior, and live Chrome rendering/filtering.
 5. R8: portable skill plus adapter installation; validate skill metadata.
 6. R10: run full tests, reverse traceability review and executable assurance gate.
@@ -206,3 +206,22 @@ CLI export for the configured KB before deleting the bundle. Validate the target
 and reject archive paths inside it before export. Test the archive contents and
 confirm refusal or export failure leaves the installation intact, then refresh
 the existing assurance checks. The same maintenance and review skills apply.
+
+
+## Browser graph editing, 2026-12-11
+R5/R6/R7, O1/O2; same-agent requirement and plan review before implementation.
+Withdraw read-only guarantee for two explicit actions; retain approval, vocabulary,
+inert content, loopback isolation, filtering, camera and archive preservation.
+1. Atomic Store.add_edge records accepted proposal and directed RDF triple;
+   Store.delete_node tombstones, removes approved incident edges, rejects pending
+   references and records reviewer/time while preserving files and history.
+2. Exact POST routes validate token/header/origin/JSON and bounded bodies.
+3. Selected capture panel supplies labeled target/relation/reason/reviewer inputs,
+   edge submission and deletion confirmation; reload after success, inline errors.
+4. Store, in-memory HTTP, DOM and Chrome scenarios cover writes and rejection;
+   run impact, all existing assurance checks and final check; report gates.
+Skills: mymem, spec-driven-development, implementation-conformance. Optional
+observability off per user. RDFGraph insert/contains cover edge membership and
+term identity; tombstone and incident removal are explicit software contracts,
+not a catalog theorem (catalog RDFGraph has no delete operation). Trusted local
+filesystem and ONTFS lock remain assumptions; finite tests are not proofs.

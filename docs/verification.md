@@ -222,3 +222,23 @@ the scoped same-agent review. No catalog mapping changes are required.
 The R8/R11 uninstall export test uses a temporary configured KB and inspects the
 note in the ZIP after removal. A missing configuration and a ZIP destination
 inside the installation each fail while the bundle remains in place.
+
+## Browser editing, 2026-12-11
+
+R5/R6/R7, O1/O2: 28 unittest scenarios include two new finite editing tests.
+Store assertions cover exact persisted directed edges, self/incoming edges,
+duplicate rejection, tombstone visibility, pending versus resolved history and
+retained Markdown. HTTP parser tests check token/origin, MIME, malformed JSON,
+exact fields, invalid endpoints/vocabulary/reviewer and content removal. DOM
+controls check direction, cancellation, errors/retry; Chrome exercises controls
+against temporary HTTP storage and verifies persisted edits/deletion. Existing
+viewer, archive and packaging checks remain in the ledger.
+
+Skills selected: mymem, spec-driven-development and implementation-conformance.
+Optional observability off. Same-agent contract/source review is recorded in
+review.json; finite tests do not prove security or authenticate reviewer identity.
+Before-change impact found all ten receipts stale. After-change impact and all
+ten declared checks are run through assurance.py; fresh check output is the
+authority for success or blockers. The pre-existing dirty ONTFS source is left
+untouched and may block its pinned-source snapshot check. No configured KB or
+shared installed skill is edited; make install can refresh the standalone bundle.
